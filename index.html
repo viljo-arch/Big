@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avgångsklocka</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: #000;
+      color: #e4e6e8;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 16px;
+      text-align: center;
+    }
+    body.state-countdown { background: #000; }
+    body.state-departure { background: #000; }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      min-height: 520px;
+      background: #000;
+      border-radius: 16px;
+      padding: 18px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    body.state-countdown .card { background: #000; }
+    body.state-departure .card { background: #000; }
+
+    #view-search {
+      justify-content: center;
+      gap: 14px;
+    }
+    h1 { font-size: 32px; font-weight: 700; margin-bottom: 6px; }
+    input {
+      width: 100%;
+      padding: 18px;
+      font-size: 22px;
+      border-radius: 12px;
+      border: 1px solid #444;
+      background: #111;
+      color: #e4e6e8;
+      text-align: center;
+    }
+    button {
+      width: 100%;
+      padding: 18px;
+      font-size: 20px;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      background: #1976d2;
+      color: #e4e6e8;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: transparent;
+      border: 1px solid #666;
+      color: #ccc;
+      font-size: 20px;
+      padding: 14px;
+    }
+    .status { color: #aaa; font-size: 19px; min-height: 24px; }
+
+    .top-bar {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .delay {
+      width: 100%;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.25;
+      min-height: 26px;
+      color: #888;
+      word-break: break-word;
+    }
+    .delay.late { color: #ff5252; }
+    .delay.early { color: #4caf50; }
+    .train-number {
+      width: 100%;
+      color: #e4e6e8;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    .passage-point {
+      width: 100%;
+      color: #999;
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .main-block {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .label {
+      color: #999;
+      font-size: 19px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .station {
+      font-size: clamp(36px, 11vw, 64px);
+      font-weight: 700;
+      line-height: 1.12;
+      margin: 6px 0 2px;
+      word-break: break-word;
+    }
+    .station-type {
+      color: #aaa;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      min-height: 18px;
+    }
+    .countdown {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(76px, 26vw, 148px);
+      font-weight: 800;
+      line-height: 1;
+      margin: 8px 0 12px;
+    }
+    .countdown.urgent { color: #ff5252; }
+    .avgang {
+      font-size: clamp(46px, 15vw, 84px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      margin: 10px 0 14px;
+    }
+    .sub {
+      color: #e0e0e0;
+      font-size: 21px;
+      line-height: 1.35;
+      white-space: pre-line;
+      margin-bottom: 6px;
+    }
+    .sub.departure-info {
+      font-family: inherit;
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 8px 0;
+    }
+    .sub.arrival { font-size: 24px; line-height: 1.35; }
+    .track {
+      color: #e4e6e8;
+      font-size: clamp(26px, 7vw, 36px);
+      font-weight: 700;
+      min-height: 1.1em;
+    }
+
+    .footer-block {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    #btnStop { margin-top: 96px; }
+    .terminus-arrival {
+      white-space: pre-line;
+      margin-top: 160px;
+      width: 100%;
+      padding: 6px 8px;
+      color: #999;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      text-align: center;
+    }
+    body.state-countdown .terminus-arrival,
+    body.state-departure .terminus-arrival { visibility: hidden; }
+    .hidden { display: none !important; }
+
+    /* ---------- Ny design ---------- */
+    :root { color-scheme: dark; }
+    body { background:#000; min-height:100dvh; margin:0; padding:0; justify-content:stretch;
+      font-family:"Segoe UI",Roboto,-apple-system,sans-serif; font-variant-numeric:tabular-nums; }
+    body.state-countdown { background: #000; }
+    body.state-departure { background: #000; }
+    .card, body.state-countdown .card, body.state-departure .card {
+      background:transparent; border-radius:0; max-width:480px; box-sizing:border-box; }
+    #view-search { margin:auto; padding:24px; min-height:0; justify-content:center; gap:14px; }
+    #view-search input { background:#101318; border:1px solid #343b45; border-radius:10px; }
+    #btnStart { background:#1668c7; border:0; border-radius:10px; min-height:56px; }
+    #view-clock { flex:1; width:100%; min-height:100dvh; gap:0;
+      padding:max(12px,env(safe-area-inset-top)) 18px max(14px,env(safe-area-inset-bottom)); }
+    .top-bar { width:100%; display:flex; flex-direction:row; flex-wrap:wrap-reverse; justify-content:space-between;
+      align-items:baseline; gap:6px 12px; margin:0; padding:0 0 10px; border-bottom:1px solid #2c323a; }
+    .top-bar .train-number { font-size:20px; font-weight:600; color:#9aa4b1; margin:0; letter-spacing:0; font-family:"Avenir Next Condensed","Roboto Condensed",sans-serif-condensed,"Arial Narrow",Arial,sans-serif; }
+    .top-bar .delay { font-size:22px; font-weight:400; margin:0 0 0 auto; }
+    .main-block { flex:1; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
+    .label { font-size:19px; color:#9aa4b1; letter-spacing:0; text-transform:none; font-weight:400; }
+    .station { font-size:clamp(46px,13vw,68px); font-weight:400; line-height:1.05; margin:4px 0; overflow-wrap:anywhere; }
+    .countdown { font-family:inherit; font-size:clamp(64px,19vw,100px); font-weight:400; letter-spacing:-2px; margin:0; }
+    .avgang { font-size:clamp(60px,18vw,92px); letter-spacing:1px; color:#e4e6e8; }
+    .sub { margin:8px 0 0; color:#c9d0d8; }
+    .track { margin:0; font-weight:400; }
+    .footer-block { gap:14px; margin:0; align-items:center; }
+    #btnStop { width:100%; min-height:52px; margin:0; background:transparent; color:#aeb6c0;
+      border:1px solid #3a414b; border-radius:10px; font-size:19px; font-weight:600; }
+    #btnStop:active { background:#262c34; }
+    button:focus-visible, input:focus-visible { outline:2px solid #4aa8ff; outline-offset:2px; }
+    .terminus-arrival { margin:0; padding:0; color:#8b939d; font-size:18px; font-weight:500; line-height:1.5; letter-spacing:0; min-height:3em; }
+    .divider { width:100%; margin-top:40px; border-top:1px solid #2c323a; }
+    .dep-time { width:100%; margin-top:48px; font-size:22px; font-weight:400; color:#e4e6e8; min-height:1.3em; }
+    #view-clock .main-block { justify-content:flex-start; margin:0; padding-top:12px; }
+    .top-bar { min-height:44px; }
+    #btnStop .train-number { font-size:20px; font-weight:600; color:inherit; margin:0; letter-spacing:0; font-family:inherit; }
+    #btnStop .train-number:empty::before { content:"Stoppa"; }
+    .divider.footer-divider { margin:0 0 140px; }
+
+    /* Gemensam layout för alla klocklägen */
+    body.state-countdown, body.state-departure { background: #000; }
+    #view-clock { max-width:480px; }
+    #view-clock .main-block { padding-top:clamp(16px,4vh,40px); gap:8px; }
+    #view-clock .station { margin:4px 0; color:#d4d7db; }
+    #view-clock .divider { margin-top:clamp(16px,4vh,40px); }
+    #view-clock .footer-divider { margin:0 0 12px; }
+    #view-clock .dep-time { margin-top:0; }
+    #view-clock .countdown, #view-clock .avgang { margin:0; line-height:1.05; }
+    #view-clock .avgang { color:#008a00; font-size:clamp(28px,8.5vw,42px) !important; font-weight:400 !important; font-family:Arial,Helvetica,sans-serif; letter-spacing:normal; text-transform:none; font-style:normal; }
+    #view-clock .footer-block { margin-top:auto; }
+    #view-clock .terminus-arrival { min-height:3em; }
+    #view-clock .top-bar { justify-content:flex-end; }
+    /* Helbreddsavdelare, samma som övriga avdelare */
+    #view-clock .countdown, #view-clock .avgang {
+      width:100%; padding-bottom:18px; border-bottom:none;
+    }
+    #view-clock .timer-divider { margin:0; }
+    /* Reservera samma höjd även när timertexten är dold. */
+    #view-clock #bigValue {
+      height: clamp(68px, 20vw, 106px);
+      flex: 0 0 clamp(68px, 20vw, 106px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    #view-clock #bigValue.invisible { visibility: hidden; }
+    #view-clock #bigValue.clock { color:#7a7a7a; font-size:52px; letter-spacing:0; font-variant-numeric:tabular-nums; }
+    #view-clock #trackInfo, #view-clock #trackInfo * { color:#bdbdbd !important; }
+    #view-clock #nowClock { margin-right:auto; color:#bdbdbd; font-size:20px; font-family:Arial,Helvetica,sans-serif; font-variant-numeric:tabular-nums; }
+    #view-clock #depTime, #view-clock #depTime * { color:#bdbdbd !important; }
+    #view-clock #btnStop { font-family:inherit; position:relative; top:5px; }
+    #view-clock #nowClock, #view-clock #terminusArrival, #view-clock .footer-divider { display:none !important; }
+    #view-clock .footer-block { position:relative; top:-45px; }
+    #view-clock #depTime { font-size:30px; position:relative; top:-18px; }
+    #view-clock #trackInfo { font-size:23px !important; position:relative; top:-8px; }
+    #view-clock #delayValue { font-size:22px; }
+    #view-clock #delayValue.late { color:#c24444; }
+    #view-clock #delayValue.early { color:#3d8b40; }
+    #view-clock #subInfo { line-height:2.1; white-space:pre-line; }
+
+    /* 120–61 sekunder: något dämpad siffra */
+    #view-clock .countdown.dim { color:#d6d6d6; }
+
+    /* Tydligare knapp med tågnummer och sträcka */
+    #btnStop { color:#b8bcc2; background:#07090c; border:2px solid #12161b; padding:12px 14px; }
+    #btnStop:active { background:#232a33; }
+    #btnStop .train-number { display:flex; flex-wrap:wrap; justify-content:center; column-gap:24px; row-gap:4px; font-size:22px; font-weight:400; line-height:1.35; letter-spacing:0.3px; font-family:Arial,Helvetica,sans-serif; }
+
+    /* VR-loggan: liten knapp under det nedre strecket, syns hela tiden */
+    #view-clock #vrLogo { width:48px; height:48px; border-radius:10px; margin:6px 0 0; flex:0 0 auto; }
+
+    /* ---------- Länksida (öppnas från VR-loggan) ---------- */
+    #view-clock #vrLogo { cursor:pointer; position:relative; top:30px; }
+    #view-links { position:fixed; inset:0; z-index:90; overflow-y:auto; background:#000; }
+    #view-links main { max-width:480px; margin:0 auto; display:grid; grid-template-columns:repeat(3,1fr); gap:24px 10px;
+      padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom)); }
+    #view-links a, #view-links button { display:flex; align-items:center; justify-content:center; width:100%; min-width:0;
+      height:64px; padding:0 4px; font-family:inherit; font-size:16px; font-weight:700; line-height:1.15; text-align:center;
+      text-decoration:none; color:#e4e6e8; background:#000; border:1px solid #666; border-radius:12px; cursor:pointer; }
+    #view-links a:active, #view-links button:active { background:#383838; }
+
+    
+    #view-weather {
+      --bg: #12161b; --row: #1b2128; --text: #eef2f6; --dim: #7d8a98;
+      --rain: #4aa8ff; --snow: #cfe6ff; --cold: #7cc4ff; --warm: #ffb454;
+      position: fixed; inset: 0; z-index: 100; overflow-y: auto;
+      background: var(--bg); color: var(--text); text-align: left;
+      -webkit-overflow-scrolling: touch;
+    }
+    #view-weather main { max-width: 480px; margin: 0 auto; padding: 8px;
+      padding-top: max(8px, env(safe-area-inset-top));
+      padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+    #view-weather header { display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 8px; padding: 4px 6px 8px; color: var(--dim); font-size: 16px; }
+    #view-weather header span { flex: 1 1 auto; text-align: center; }
+    #view-weather button { width: auto; background: none; border: 1px solid var(--dim);
+      color: var(--text); border-radius: 6px; padding: 10px 14px; font-size: 18px; font-weight: 400; }
+    #view-weather button:focus-visible { outline: 2px solid var(--rain); outline-offset: 2px; }
+    #view-weather .row { display: grid; grid-template-columns: 1fr auto auto; align-items: center;
+      gap: 12px; background: var(--row); border-left: 6px solid var(--dim);
+      border-radius: 6px; padding: 10px 12px; margin-bottom: 9px; }
+    #view-weather .fog { font-size: 16px; font-weight: 600; color: #c9b8ff; margin-top: 2px; }
+    #view-weather .row.foggy { border-left-color: #a58bff; }
+    #view-weather .row.rain.foggy { border-left-color: var(--rain); }
+    #view-weather .row.snow.foggy { border-left-color: var(--snow); }
+    #view-weather .row.gap { margin-top: 22px; }
+    #view-weather .row.rain { border-left-color: var(--rain); }
+    #view-weather .row.snow { border-left-color: var(--snow); }
+    #view-weather .city { font-size: 20px; font-weight: 600; }
+    #view-weather .precip { font-size: 18px; color: var(--dim); text-align: right; min-width: 92px; }
+    #view-weather .rain .precip { color: var(--rain); font-weight: 700; }
+    #view-weather .snow .precip { color: var(--snow); font-weight: 700; }
+    #view-weather .temp { font-size: 28px; font-weight: 700; min-width: 76px; text-align: right;
+      font-variant-numeric: tabular-nums; }
+    #view-weather .temp.cold { color: var(--cold); }
+    #view-weather .temp.warm { color: var(--warm); }
+    #wx-msg { padding: 8px 6px; color: var(--warm); font-size: 16px; }
+    #view-weather button { height:48px; font-weight:700; }
+
+    /* Radernas färgtoner på länksidan */
+    #view-links .blue { background:#0f1d33; }
+    #view-links .grey { background:#24272c; }
+    #view-links .yellow { background:#2b260f; }
+    #view-links .green { background:#10291a; }
+    #view-links main a:active, #view-links main button:active { background:#383838; }
+
+    #linkTrainInfo { grid-column:1 / -1; text-align:center; color:#e4e6e8; display:flex; flex-direction:column; gap:5px; }
+    #linkTrainInfo .link-train { font-size:28px; font-weight:400; }
+    #linkTrainInfo .link-route { font-size:24px; font-weight:400; }
+    #linkTrainInfo .link-arrival { font-size:20px; line-height:1.5; color:#e4e6e8; }
+    
+    #linkTrainInfo { font-weight:400; position:fixed; left:0; right:0; color:#b8bdc5; }
+    #linkTrainInfo .link-arrival { color:#b8bdc5; display:flex; flex-direction:column; gap:12px; font-weight:400; }
+    #linkTrainInfo .link-arrival span { color:inherit; font-weight:400; }
+    /* VR-loggan under knapparna leder tillbaka till klockan */
+    #view-links #linksLogo { grid-column:1 / -1; justify-self:center; width:56px; height:56px; border-radius:12px; cursor:pointer; }
+
+    /* Fast höjd ovanför strecken, så att loggan ligger stilla i alla lägen */
+    #view-clock #infoArea { width:100%; height:clamp(200px, calc(100dvh - 420px), 250px); flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:8px; }
+    #view-clock.at-end .divider { visibility:hidden; }
+    #view-clock.at-end #subInfo { height:0; overflow:visible; }
+
+    /* Dämpad VR-logga så att den inte lyser */
+    #view-clock #vrLogo, #view-links #linksLogo { filter:brightness(0.65) saturate(0.75); }
+
+    /* Bredare logga, utan att bokstäverna dras ut */
+    #view-clock #vrLogo { width:66px; height:48px; object-fit:cover; filter:brightness(0.5) saturate(0.75); }
+    #view-links #linksLogo { width:66px; height:48px; object-fit:cover; }
+    #view-links #btnStop { align-self:center; width:auto; min-width:220px; height:56px; padding:0 20px; font-size:22px; font-weight:400; }
+    /* Loggan längst ner och luftigare länksida */
+    #view-clock #vrLogo { margin-top:auto; margin-bottom:8px; top:0; }
+    #linkTrainInfo { gap:20px; }
+    #linkTrainInfo .link-arrival { gap:22px; }
+    #linkTrainInfo .link-arrival > div:first-child { display:flex; justify-content:center; gap:28px; }
+  
+    /* ---------- Mellanläge: ljusare än natt, aldrig kritvitt ---------- */
+    html, body, body.state-countdown, body.state-departure, #view-links { background:#1b2129; }
+    #view-search input { background:#272f39; border-color:#66717f; color:#e4e6e8; }
+    .top-bar, #view-clock .top-bar, .divider { border-color:#566170; }
+    #view-clock .station { color:#e4e6e8; }
+    .label, .station-type, .top-bar .train-number { color:#c3cbd5; }
+    .sub, #view-clock #subInfo { color:#dde1e6; }
+    #view-clock #trackInfo, #view-clock #trackInfo *, #view-clock #depTime, #view-clock #depTime * { color:#dde1e6 !important; }
+    #view-clock #bigValue.clock { color:#b6bec8; }
+    #view-clock .countdown.dim { color:#e4e6e8; }
+    #view-clock .countdown.urgent { color:#ff7676; }
+    #view-clock .avgang { color:#5fd06a; }
+    #view-clock #delayValue.late { color:#ff8080; }
+    #view-clock #delayValue.early { color:#6fd078; }
+    #view-links a, #view-links button { border-color:#8d98a6; background:#2a323d; }
+    #view-links .blue { background:#2b4a75; }
+    #view-links .yellow { background:#5a5128; }
+    #view-links .green { background:#2a5a41; }
+    #view-links #btnStop { background:#303947; color:#e4e6e8; }
+    #linkTrainInfo, #linkTrainInfo .link-arrival { color:#d5dae1; }
+    #view-weather { --bg:#1b2129; --row:#2a323d; --text:#e4e6e8; --dim:#b6bec8; --rain:#74bdff; --snow:#cbdff5; }
+    #view-clock #vrLogo, #view-links #linksLogo { filter:brightness(0.8) saturate(0.85); }
+    /* Svart bakgrund bara på tågsidan */
+    html:has(#view-clock:not(.hidden)),
+    html:has(#view-clock:not(.hidden)) body { background:#000; }
+  </style>
+</head>
+<body>
+
+  <!-- Sökvy -->
+  <div id="view-search" class="card">
+    <h1>Avgångsklocka</h1>
+    <input id="apiKey" type="password" placeholder="Trafikverket API-nyckel" autocomplete="off" />
+    <input id="trainNo" type="tel" inputmode="numeric" placeholder="Tågnummer (t.ex. 847)" autocomplete="off" />
+    <button id="btnStart">Starta</button>
+    <div id="status" class="status"></div>
+  </div>
+
+  <!-- Klockvy -->
+  <div id="view-clock" class="card hidden">
+    <div class="top-bar">
+      <div id="nowClock"></div>
+      <div id="delayValue" class="delay">—</div>
+      
+    </div>
+    <div id="cancelNotice" role="alert" hidden></div>
+
+
+    <div class="main-block">
+      <div id="infoArea">
+      <div id="lblTop" class="label">NÄSTA STATION</div>
+      <div id="stationName" class="station">—</div>
+      <div id="stationType" class="station-type"></div>
+      <div id="trackInfo" class="track"></div>
+      <div id="subInfo" class="sub"></div>
+      <div id="depTime" class="dep-time"></div>
+      </div>
+      <div class="divider"></div>
+      <div id="alarmSlot"><button id="btnAlarm" type="button" class="hidden">🔔</button></div>
+      <div id="bigValue" class="countdown invisible">120</div>
+      <div class="divider timer-divider"></div>
+      <div id="upcoming" aria-label="Kommande stationer"></div>
+      <img id="vrLogo" alt="Meny" src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2766%27%20height%3D%2748%27%20viewBox%3D%270%200%2066%2048%27%3E%3Crect%20x%3D%271%27%20y%3D%271%27%20width%3D%2764%27%20height%3D%2746%27%20rx%3D%2710%27%20fill%3D%27%232b4a75%27%20stroke%3D%27%235b86bd%27%20stroke-width%3D%272%27/%3E%3Cg%20fill%3D%27%239aa4b1%27%3E%3Crect%20x%3D%2722%27%20y%3D%2713%27%20width%3D%279%27%20height%3D%279%27%20rx%3D%272%27/%3E%3Crect%20x%3D%2735%27%20y%3D%2713%27%20width%3D%279%27%20height%3D%279%27%20rx%3D%272%27/%3E%3Crect%20x%3D%2722%27%20y%3D%2726%27%20width%3D%279%27%20height%3D%279%27%20rx%3D%272%27/%3E%3Crect%20x%3D%2735%27%20y%3D%2726%27%20width%3D%279%27%20height%3D%279%27%20rx%3D%272%27/%3E%3C/g%3E%3C/svg%3E">
+    </div>
+
+    <div class="footer-block">
+      <div class="divider footer-divider"></div>
+      
+      <div id="terminusArrival" class="terminus-arrival hidden"></div>
+    </div>
+  </div>
+
+  <!-- Länksida -->
+  <div id="view-links" class="hidden">
+    <main>
+      <a class="blue" href="https://www.malardalstrafik.se/">Mälardals&shy;trafik</a>
+      <a class="blue" id="linkTraffic" href="http://malartag.otag.se/">Trafik</a>
+      <a class="yellow" href="intent://xn--tgstationen-x8a.se/#Intent;scheme=https;package=com.potatiz.tagtavlan;end">Tågstationen</a>
+      <button class="green" id="btnWeather" type="button">Väder</button>
+      <div id="linkTrainInfo" aria-live="polite">
+        <button id="btnStop" type="button"><span id="linkTrainNo"></span></button>
+        <div class="link-route" id="linkRoute"></div>
+        <div class="link-arrival"><div><span id="linkDeparture">–</span>-<span id="linkArrival">–</span></div><div>Restid <span id="linkDuration">–</span></div><div>Antal stationer <span id="linkStations">–</span></div><div>Förväntad ankomsttid <span id="linkExpected">–</span></div></div>
+      </div>
+  <img id="linksLogo" alt="Tillbaka till klockan" role="button" tabindex="0">
+    </main>
+  </div>
+
+  <!-- Vädervy -->
+  <div id="view-weather" class="hidden">
+    <main>
+      <header>
+        <button id="wx-back" type="button">← Länkar</button>
+        <span id="wx-updated">Hämtar…</span>
+        <button id="wx-refresh" type="button">Uppdatera</button>
+      </header>
+      <div id="wx-list"></div>
+      <div id="wx-msg" role="status"></div>
+    </main>
+  </div>
+
+  <script>
+    const API_URL = "https://api.trafikinfo.trafikverket.se/v2/data.json";
+    const STATION_CACHE_KEY = "tv_stations_v2";
+    const PLACE_TYPE_CACHE_KEY = "tv_place_types_v1";
+    const PLACE_TYPE_URL = "https://vektor-pr.trafikverket.se/gis/rest/services/VR_2026/VR_26_Informationslager/MapServer/2/query";
+    const API_KEY_STORAGE = "tv_api_key";
+    
+    const apiKeyInput = document.getElementById("apiKey");
+    const trainNoInput = document.getElementById("trainNo");
+    const statusEl = document.getElementById("status");
+    const viewSearch = document.getElementById("view-search");
+    const viewClock = document.getElementById("view-clock");
+    const lblTop = document.getElementById("lblTop");
+    const stationNameEl = document.getElementById("stationName");
+    const stationTypeEl = document.getElementById("stationType");
+    const bigValueEl = document.getElementById("bigValue");
+    const subInfoEl = document.getElementById("subInfo");
+    const trackInfoEl = document.getElementById("trackInfo");
+    const delayValueEl = document.getElementById("delayValue");
+    
+
+    let stops = [];
+    let terminus = null;
+    let routeLabel = "";
+    let timerId = null;
+    let refreshTimerId = null;
+    let refreshInProgress = false;
+    let wakeLock = null;
+
+    apiKeyInput.value = localStorage.getItem(API_KEY_STORAGE) || "";
+
+    async function requestWakeLock() {
+      try {
+        if ("wakeLock" in navigator) {
+          wakeLock = await navigator.wakeLock.request("screen");
+        }
+      } catch (_) {}
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+    }
+
+    async function tvPost(xml) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: xml
+      });
+      if (!res.ok) throw new Error("API-fel (" + res.status + ")");
+      return res.json();
+    }
+
+    async function getStationNames(apiKey) {
+      const cached = localStorage.getItem(STATION_CACHE_KEY);
+      if (cached) {
+        try { return JSON.parse(cached); } catch (_) {}
+      }
+      const xml = `
+        <REQUEST>
+          <LOGIN authenticationkey="${apiKey}" />
+          <QUERY objecttype="TrainStation" schemaversion="1.0">
+            <INCLUDE>LocationSignature</INCLUDE>
+            <INCLUDE>AdvertisedLocationName</INCLUDE>
+          </QUERY>
+        </REQUEST>`;
+      const data = await tvPost(xml);
+      const list = data?.RESPONSE?.RESULT?.[0]?.TrainStation || [];
+      const map = {};
+      for (const s of list) {
+        if (s.LocationSignature && s.AdvertisedLocationName) {
+          map[s.LocationSignature] = s.AdvertisedLocationName;
+        }
+      }
+      localStorage.setItem(STATION_CACHE_KEY, JSON.stringify(map));
+      return map;
+    }
+
+    function normalizePlaceName(value) {
+      return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+
+    // Sparas även i minnet, så att listan inte laddas ner igen om lagringen är full.
+    let placeTypes = null, placeTypesFailedAt = 0;
+
+    async function getPlaceTypes() {
+      if (placeTypes) return placeTypes;
+      const cached = localStorage.getItem(PLACE_TYPE_CACHE_KEY);
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          if (parsed && parsed.data && parsed.savedAt && Date.now() - parsed.savedAt < 30 * 24 * 60 * 60 * 1000) {
+            return parsed.data;
+          }
+        } catch (_) {}
+      }
+
+      // Efter ett misslyckande dröjer nästa försök 10 minuter.
+      if (Date.now() - placeTypesFailedAt < 10 * 60 * 1000) return {};
+      placeTypesFailedAt = Date.now();
+
+      const map = {};
+      const ambiguous = new Set();
+      let offset = 0;
+      let keepReading = true;
+      while (keepReading) {
+        const params = new URLSearchParams({
+          where: "1=1",
+          outFields: "Plats_3711,Plats_3715",
+          returnGeometry: "false",
+          resultRecordCount: "20000",
+          resultOffset: String(offset),
+          f: "json"
+        });
+        const response = await fetch(PLACE_TYPE_URL + "?" + params.toString());
+        if (!response.ok) throw new Error("Kunde inte hämta trafikplatstyper");
+        const result = await response.json();
+        if (result.error) throw new Error(result.error.message || "Fel från Trafikverkets karttjänst");
+        const features = result.features || [];
+        for (const feature of features) {
+          const a = feature.attributes || {};
+          const key = normalizePlaceName(a.Plats_3711);
+          const type = String(a.Plats_3715 || "").trim();
+          if (!key || !type || ambiguous.has(key)) continue;
+          if (map[key] && map[key] !== type) {
+            delete map[key];
+            ambiguous.add(key);
+          } else {
+            map[key] = type;
+          }
+        }
+        keepReading = !!result.exceededTransferLimit && features.length > 0;
+        offset += features.length;
+      }
+      if (!Object.keys(map).length) throw new Error("Trafikplatstyper saknas i svaret");
+      try {
+        localStorage.setItem(PLACE_TYPE_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data: map }));
+      } catch (_) {}
+      placeTypes = map;
+      placeTypesFailedAt = 0;
+      return map;
+    }
+
+    async function addPlaceTypesToStops(list) {
+      try {
+        const map = await getPlaceTypes();
+        for (const stop of list) {
+          stop.placeType = map[normalizePlaceName(stop.name)] || "";
+        }
+      } catch (error) {
+        console.warn("Kunde inte läsa trafikplatstyp:", error);
+      }
+    }
+
+    function showPlaceType(stop) {
+      const type = stop && stop.placeType ? stop.placeType : "";
+      stationTypeEl.textContent = /driftplats/i.test(type) ? "" : type;
+    }
+
+    // Väljer den tur som pågår eller står näst i tur.
+    function pickRunDate(items, now) {
+      const runs = {};
+      for (const item of items) {
+        const planned = new Date(item.AdvertisedTimeAtLocation).getTime();
+        if (!Number.isFinite(planned)) continue;
+        const date = String(item.DepartureDateOTN).slice(0, 10);
+        const run = runs[date] || (runs[date] = { date, start: planned, end: planned });
+        const latest = new Date(item.TimeAtLocation || item.EstimatedTimeAtLocation || planned).getTime();
+        run.start = Math.min(run.start, planned);
+        run.end = Math.max(run.end, latest);
+      }
+      const list = Object.values(runs).sort((a, b) => a.start - b.start);
+      // Inte avslutad för mer än 30 minuter sedan, och startar inom 12 timmar.
+      const active = list.find(r => r.end + 1800000 >= now && r.start - now <= 43200000);
+      const started = list.filter(r => r.start <= now).pop();
+      return (active || started || list[0])?.date || "";
+    }
+
+    let runDate = "";
+    let cancelText = "";
+
+    async function fetchTimetable(apiKey, trainIdent, runDate = "") {
+      // Utan känd tur hämtas gårdagens, dagens och morgondagens, så att tåg över midnatt följer med.
+      const dates = runDate ? [runDate] : [-1, 0, 1].map(offset => {
+        const day = new Date();
+        day.setDate(day.getDate() + offset);
+        return day.toLocaleDateString("sv-SE");
+      });
+      const dateFilter = dates.map(date => `<EQ name="DepartureDateOTN" value="${date}" />`).join("");
+      const stationMap = await getStationNames(apiKey);
+
+      const xml = `
+        <REQUEST>
+          <LOGIN authenticationkey="${apiKey}" />
+          <QUERY objecttype="TrainAnnouncement" schemaversion="1.9" orderby="AdvertisedTimeAtLocation">
+            <FILTER>
+              <EQ name="AdvertisedTrainIdent" value="${trainIdent}" />
+              <EQ name="Advertised" value="true" />
+              <OR>${dateFilter}</OR>
+            </FILTER>
+            <INCLUDE>LocationSignature</INCLUDE>
+            <INCLUDE>DepartureDateOTN</INCLUDE>
+            <INCLUDE>ActivityType</INCLUDE>
+            <INCLUDE>AdvertisedTimeAtLocation</INCLUDE>
+            <INCLUDE>Canceled</INCLUDE>
+            <INCLUDE>TrackAtLocation</INCLUDE>
+            <INCLUDE>EstimatedTimeAtLocation</INCLUDE>
+            <INCLUDE>TimeAtLocation</INCLUDE>
+          </QUERY>
+        </REQUEST>`;
+
+      const data = await tvPost(xml);
+      const allItems = data?.RESPONSE?.RESULT?.[0]?.TrainAnnouncement || [];
+      const chosenDate = runDate || pickRunDate(allItems, Date.now());
+      const items = allItems.filter(item => String(item.DepartureDateOTN).slice(0, 10) === chosenDate);
+      const seenDepartures = new Set();
+      const departures = [];
+      const arrivalTracks = {};
+      const arrivedAt = new Set();
+      const actualArrivals = {};
+      let lastArrival = null;
+      const arrivalTimes = {};
+      const hhmm = t => t ? new Date(t).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" }) : "";
+
+      for (const item of items) {
+        if (item.Canceled) continue;
+        const sig = item.LocationSignature;
+        const timeStr = item.AdvertisedTimeAtLocation;
+        if (!sig || !timeStr) continue;
+        const epochMs = new Date(timeStr).getTime();
+        if (!Number.isFinite(epochMs)) continue;
+
+        if (item.ActivityType === "Avgang") {
+          if (seenDepartures.has(sig)) continue;
+          seenDepartures.add(sig);
+          const newMs = item.EstimatedTimeAtLocation ? new Date(item.EstimatedTimeAtLocation).getTime() : NaN;
+          departures.push({
+            signature: sig,
+            name: stationMap[sig] || sig,
+            departureMs: epochMs,
+            newTimeLabel: Number.isFinite(newMs) ? new Date(newMs).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" }) : "",
+            departed: Boolean(item.TimeAtLocation),
+            depTrack: item.TrackAtLocation || "",
+            timeLabel: new Date(epochMs).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" })
+          });
+        } else if (item.ActivityType === "Ankomst") {
+          arrivalTimes[sig] = { ms: new Date(item.EstimatedTimeAtLocation || timeStr).getTime(), time: hhmm(timeStr), newTime: hhmm(item.EstimatedTimeAtLocation) };
+          if (item.TimeAtLocation) { arrivedAt.add(sig); actualArrivals[sig] = item.TimeAtLocation; }
+          if (item.TrackAtLocation) arrivalTracks[sig] = item.TrackAtLocation;
+          if (!lastArrival || epochMs >= lastArrival.arrivalMs) {
+            const estStr = item.EstimatedTimeAtLocation || item.TimeAtLocation;
+            const estMs = estStr ? new Date(estStr).getTime() : NaN;
+            lastArrival = {
+              signature: sig,
+              arrivalMs: epochMs,
+              estimatedMs: Number.isFinite(estMs) ? estMs : epochMs,
+              track: item.TrackAtLocation || ""
+            };
+          }
+        }
+      }
+
+      for (const d of departures) {
+        d.arrived = arrivedAt.has(d.signature);
+        d.arrivalMs = arrivalTimes[d.signature]?.ms || 0;
+        d.arrivalLabel = arrivalTimes[d.signature]?.time || "";
+        d.newArrivalLabel = arrivalTimes[d.signature]?.newTime || "";
+        d.track = arrivalTracks[d.signature] || d.depTrack || "";
+      }
+      departures.sort((a, b) => a.departureMs - b.departureMs);
+      const startSig = departures[0]?.signature || "";
+      const endSig = lastArrival?.signature || departures[departures.length - 1]?.signature || "";
+      const route = !startSig || !endSig ? "" : (startSig === endSig ? startSig : `${startSig}-${endSig}`);
+
+      let end = null;
+      const lastDep = departures[departures.length - 1];
+      if (lastArrival && (!lastDep || lastArrival.arrivalMs > lastDep.departureMs)) {
+        const fmt = ms => new Date(ms).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
+        end = {
+          signature: lastArrival.signature,
+          name: stationMap[lastArrival.signature] || lastArrival.signature,
+          arrivalMs: lastArrival.arrivalMs,
+          estimatedMs: lastArrival.estimatedMs,
+          timeLabel: fmt(lastArrival.arrivalMs),
+          estLabel: fmt(lastArrival.estimatedMs),
+          track: lastArrival.track,
+          delayMin: actualArrivals[lastArrival.signature] ? Math.round((new Date(actualArrivals[lastArrival.signature]).getTime() - lastArrival.arrivalMs) / 60000) : null,
+          actualLabel: actualArrivals[lastArrival.signature] ? fmt(new Date(actualArrivals[lastArrival.signature]).getTime()) : ""
+        };
+      }
+
+      // En station räknas som inställd när alla dess ankomster och avgångar är inställda.
+      const running = new Set(items.filter(i => !i.Canceled).map(i => i.LocationSignature));
+      const dropped = [...new Set(items.filter(i => i.Canceled && !running.has(i.LocationSignature)).map(i => i.LocationSignature))];
+      const cancelText = !items.some(i => i.Canceled) ? ""
+        : !running.size ? "Tåget är inställt"
+        : dropped.length ? "Inställt: " + dropped.map(sig => stationMap[sig] || sig).join(", ")
+        : "Vissa avgångar eller ankomster är inställda";
+
+      return { stops: departures, route, terminus: end, runDate: chosenDate, cancelText };
+    }
+
+    function renderTrainHeader(trainNo) {
+      
+      document.getElementById("linkTrainNo").textContent = trainNo;
+      document.getElementById("linkRoute").textContent = (routeLabel || "").split("-").map(s => s.trim().toUpperCase()).join(" - ");
+      document.getElementById("linkDeparture").textContent = stops[0]?.timeLabel || "–";
+      const minutes = terminus && stops.length ? Math.round((terminus.arrivalMs - stops[0].departureMs) / 60000) : NaN;
+      document.getElementById("linkDuration").textContent = Number.isFinite(minutes) && minutes >= 0 ? (minutes >= 60 ? Math.floor(minutes / 60) + " h " : "") + (minutes % 60) + " min" : "–";
+      document.getElementById("linkStations").textContent = stops.length ? stops.length + (terminus ? 1 : 0) : "–";
+      document.getElementById("linkArrival").textContent = terminus?.timeLabel || "–";
+      document.getElementById("linkExpected").textContent = terminus?.estLabel || "–";
+    }
+
+    function renderTerminusArrival() {
+      const el = document.getElementById("terminusArrival");
+      if (terminus && terminus.signature && terminus.timeLabel) {
+        el.textContent = "Ord. ankomst " + terminus.signature.toUpperCase() + " " + terminus.timeLabel;
+        if (stops.length) {
+          // Restid enligt tabell: första ordinarie avgång till sista ordinarie ankomst.
+          const min = Math.round((terminus.arrivalMs - stops[0].departureMs) / 60000);
+          const h = Math.floor(min / 60);
+          el.textContent += "\nRestid " + (h ? h + " h " : "") + (min % 60) + " min";
+        }
+        el.classList.remove("hidden");
+      } else {
+        el.textContent = "";
+        el.classList.add("hidden");
+      }
+    }
+
+    async function fetchCurrentDeviation(apiKey, trainIdent) {
+      const stationMap = await getStationNames(apiKey);
+      const xml = `
+        <REQUEST>
+          <LOGIN authenticationkey="${apiKey}" />
+          <QUERY objecttype="TrainAnnouncement" schemaversion="1.9"
+                 orderby="TimeAtLocation desc" limit="1">
+            <FILTER>
+              <EQ name="AdvertisedTrainIdent" value="${trainIdent}" />
+              <EQ name="DepartureDateOTN" value="${runDate}" />
+              <EXISTS name="TimeAtLocation" value="true" />
+            </FILTER>
+            <INCLUDE>LocationSignature</INCLUDE>
+            <INCLUDE>AdvertisedTimeAtLocation</INCLUDE>
+            <INCLUDE>TimeAtLocation</INCLUDE>
+            <INCLUDE>ActivityType</INCLUDE>
+          </QUERY>
+        </REQUEST>`;
+
+      const data = await tvPost(xml);
+      const item = data?.RESPONSE?.RESULT?.[0]?.TrainAnnouncement?.[0];
+      if (!item?.TimeAtLocation || !item?.AdvertisedTimeAtLocation) return null;
+
+      const actualMs = new Date(item.TimeAtLocation).getTime();
+      const scheduledMs = new Date(item.AdvertisedTimeAtLocation).getTime();
+      if (!Number.isFinite(actualMs) || !Number.isFinite(scheduledMs)) return null;
+
+      return {
+        minutes: Math.round((actualMs - scheduledMs) / 60000),
+        station: stationMap[item.LocationSignature] || item.LocationSignature || "Okänd plats"
+      };
+    }
+
+    function showDeviation(deviation) {
+      if (!deviation || !Number.isFinite(deviation.minutes)) {
+        delayValueEl.textContent = "—";
+        delayValueEl.className = "delay";
+        return;
+      }
+      const minutes = deviation.minutes;
+      const value = minutes > 0 ? "+" + minutes : String(minutes);
+      const place = document.createElement("span");
+      place.className = "delay-place";
+      place.textContent = "(" + deviation.station + ")";
+      delayValueEl.replaceChildren(value + " min", place);
+      delayValueEl.className = "delay" + (minutes > 0 ? " late" : minutes < 0 ? " early" : "");
+    }
+
+    let lastKey = null;
+    let blankUntil = 0;
+    let lastPoll = 0;
+    let activePoll = null;
+    let pollInProgress = false;
+
+    // Första stationen som tåget ännu inte har lämnat.
+    function currentStopIndex(now) {
+      let first = 0;
+      stops.forEach((s, i) => {
+        // Avgång härifrån, eller ankomst längre fram, betyder att tidigare stationer är passerade.
+        if (s.departed) first = Math.max(first, i + 1);
+        else if (s.arrived) first = Math.max(first, i);
+      });
+      // Säkerhetsspärr om en rapport saknas: släpp stationen efter 60 minuter.
+      return stops.findIndex((s, i) => i >= first && now <= s.departureMs + 3600000);
+    }
+
+    async function pollDeparture(apiKey, trainIdent, id) {
+      if (pollInProgress || document.hidden) return;
+      pollInProgress = true;
+      // Hämta turens rapporter, även de på andra sidan midnatt.
+      const xml = `
+        <REQUEST>
+          <LOGIN authenticationkey="${apiKey}" />
+          <QUERY objecttype="TrainAnnouncement" schemaversion="1.9">
+            <FILTER>
+              <EQ name="AdvertisedTrainIdent" value="${trainIdent}" />
+              <EQ name="Advertised" value="true" />
+              <EQ name="DepartureDateOTN" value="${runDate}" />
+              <EXISTS name="TimeAtLocation" value="true" />
+            </FILTER>
+            <INCLUDE>LocationSignature</INCLUDE>
+            <INCLUDE>ActivityType</INCLUDE>
+          </QUERY>
+        </REQUEST>`;
+      try {
+        const data = await tvPost(xml);
+        if (id !== session) return;
+        for (const item of data?.RESPONSE?.RESULT?.[0]?.TrainAnnouncement || []) {
+          const stop = stops.find(s => s.signature === item.LocationSignature);
+          if (!stop) continue;
+          if (item.ActivityType === "Avgang") stop.departed = true;
+          if (item.ActivityType === "Ankomst") stop.arrived = true;
+        }
+        runTick();
+      } catch (error) {
+        console.warn("Kunde inte kontrollera avgång:", error);
+      } finally {
+        pollInProgress = false;
+      }
+    }
+
+    // Ny beräknad avgångstid: ordinarie tid stryks över och den nya står under i rött.
+    function showDepTime(stop) {
+      if (!stop.newTimeLabel || stop.newTimeLabel === stop.timeLabel) {
+        depTimeEl.textContent = stop.timeLabel;
+        return;
+      }
+      const old = document.createElement("s");
+      old.textContent = stop.timeLabel;
+      const changed = document.createElement("div");
+      changed.className = "dep-new";
+      changed.textContent = stop.newTimeLabel;
+      depTimeEl.replaceChildren(old, changed);
+    }
+
+    // Alla stationer efter den som visas överst, i en lista som går att skrolla.
+    let upcomingHtml = "";
+    let upcomingIndex = -1;
+    function showUpcoming(index) {
+      const esc = t => String(t).replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";");
+      const time = (planned, changed) => !planned ? "<span></span>"
+        : changed && changed !== planned
+          ? "<span><s>" + esc(planned) + "</s><em>" + esc(changed) + "</em></span>"
+          : "<span>" + esc(planned) + "</span>";
+      const row = (name, track, arr, dep) =>
+        '<div class="up-row"><span>' + esc(name) + "</span><b>" + esc(track || "") + "</b>" + arr + dep + "</div>";
+      const rows = index < 0 ? [] : stops.slice(index + 1).map(s =>
+        row(s.name, s.track, time(s.arrivalLabel, s.newArrivalLabel), time(s.timeLabel, s.newTimeLabel)));
+      if (index >= 0 && terminus) {
+        rows.push(row(terminus.name, terminus.track, time(terminus.timeLabel, terminus.estLabel), "<span></span>"));
+      }
+      const html = rows.length
+        ? '<div class="up-row up-head"><span>Plats</span><b>Spår</b><span>Ank</span><span>Avg</span></div>' + rows.join("")
+        : "";
+      const list = document.getElementById("upcoming");
+      if (html !== upcomingHtml) list.innerHTML = upcomingHtml = html;
+      // Börja om från toppen när tåget går vidare till nästa station.
+      if (index !== upcomingIndex) { upcomingIndex = index; list.scrollTop = 0; }
+    }
+
+    // Rubriken över stationsnamnet, med grönt Dp efter vid driftplats.
+    function setStationLabel(stop, index) {
+      lblTop.textContent = index === 0 ? "INVÄNTAR AVGÅNGSTID" : stop.arrived ? "STATION" : "NÄSTA STATION";
+      if (index === 0 || !/driftplats/i.test(stop.placeType || "")) return;
+      const dp = document.createElement("span");
+      dp.className = "dp";
+      dp.textContent = " *";
+      lblTop.append(dp);
+    }
+
+    function runTick() {
+      const now = Date.now();
+      subInfoEl.classList.remove("arrival");
+      subInfoEl.textContent = "";
+      depTimeEl.textContent = "";
+
+      // Minuter kvar visas där nedräkningen står, utom vid sekundnedräkning och AVGÅNG.
+      bigValueEl.className = "countdown clock";
+      bigValueEl.textContent = "";
+      const minutesTo = ms => Math.max(0, Math.ceil((ms - now) / 60000)) + " min";
+
+      const notice = document.getElementById("cancelNotice");
+      notice.textContent = cancelText;
+      notice.hidden = !cancelText;
+
+      // AVGÅNG visas tills Trafikverket har rapporterat att tåget verkligen har avgått.
+      const index = currentStopIndex(now);
+      const current = stops[index];
+      // När tåget lämnar en station visas nästa, efter 3 sekunder svart.
+      const key = current ? current.signature : "END";
+      if (lastKey !== null && key !== lastKey) blankUntil = now + 3000;
+      lastKey = key;
+      // Från 10 sekunder före avgångstid frågas Trafikverket var 5:e sekund, efter 2 minuter var 10:e.
+      if (current && activePoll && now >= current.departureMs - 10000 && now - lastPoll >= (now > current.departureMs + 600000 ? 20000 : now > current.departureMs + 120000 ? 10000 : 5000)) {
+        lastPoll = now;
+        activePoll();
+      }
+      showUpcoming(index);
+      // Slutstation: strecken döljs.
+      viewClock.classList.toggle("at-end", !current);
+
+      // 3 sekunder helt svart efter avgång: namn, typ, spår och tider döljs.
+      const blank = now < blankUntil;
+      for (const el of [stationNameEl, stationTypeEl, trackInfoEl, depTimeEl, subInfoEl, document.getElementById("upcoming")]) {
+        el.style.visibility = blank ? "hidden" : "";
+      }
+      if (blank) bigValueEl.classList.add("invisible");
+
+      // Vid slutstationen visas minuter bara tills tåget har kommit fram.
+      if (!current && terminus && !terminus.actualLabel && terminus.estimatedMs > now) bigValueEl.textContent = minutesTo(terminus.estimatedMs);
+      else if (!current) bigValueEl.classList.add("invisible");
+
+      if (!current && terminus && now <= Math.max(terminus.arrivalMs, terminus.estimatedMs) + 120000) {
+        document.body.className = "";
+        lblTop.textContent = "SLUTSTATION";
+        stationNameEl.textContent = terminus.name;
+        showPlaceType(terminus);
+        stationNameEl.classList.remove("hidden");
+        subInfoEl.classList.add("arrival");
+        subInfoEl.innerHTML = "Ankomsttid <b>" + terminus.timeLabel + "</b>\nBeräknad ankomsttid <b>" + terminus.estLabel + "</b>";
+        trackInfoEl.textContent = terminus.track ? "Spår " + terminus.track : "";
+        return;
+      }
+
+      if (!current && !stops.length && cancelText) {
+        document.body.className = "";
+        lblTop.textContent = "INSTÄLLT";
+        stationNameEl.textContent = "";
+        trackInfoEl.textContent = "";
+        showPlaceType(null);
+        return;
+      }
+
+      if (!current) {
+        document.body.className = "";
+        lblTop.textContent = "KLAR";
+        stationNameEl.textContent = "Slutstation nådd";
+        stationNameEl.classList.remove("hidden");
+        showPlaceType(null);
+        // Verklig ankomsttid enligt Trafikverket, när den har rapporterats.
+        subInfoEl.style.whiteSpace = "pre-line";
+        subInfoEl.textContent = terminus?.actualLabel
+          ? "Ankomsttid " + terminus.actualLabel + "\n" + (terminus.delayMin > 0 ? "+" : "") + terminus.delayMin + " min"
+          : "";
+        trackInfoEl.textContent = terminus?.track ? "Spår " + terminus.track : "";
+        return;
+      }
+
+      trackInfoEl.textContent = current.track ? "Spår " + current.track : "";
+      showPlaceType(current);
+      const diffSec = Math.floor((current.departureMs - now) / 1000);
+
+
+      // Ett försenat tåg som ännu inte har ankommit ska inte visa AVGÅNG.
+      const enRoute = diffSec < 0 && index > 0 && !current.arrived;
+
+      if (diffSec > 120 || enRoute) {
+        document.body.className = "";
+        setStationLabel(current, index);
+        stationNameEl.textContent = current.name;
+        stationNameEl.classList.remove("hidden");
+        showDepTime(current);
+        // På väg: tid till ankomst. Vid station: tid till avgång.
+        if (index > 0) bigValueEl.textContent = "~ " + minutesTo(current.arrived ? current.departureMs : current.arrivalMs || current.departureMs);
+        // Första stationen: tid kvar till avgång tills 120-sekundersnedräkningen börjar.
+        if (index === 0) {
+          const min = Math.ceil(diffSec / 60);
+          bigValueEl.className = "countdown wait";
+          bigValueEl.textContent = (min >= 60 ? Math.floor(min / 60) + " h " : "") + (min % 60) + " min";
+        }
+      } else if (diffSec >= 0) {
+        document.body.className = "state-countdown";
+        setStationLabel(current, index);
+        stationNameEl.textContent = current.name;
+        stationNameEl.classList.remove("hidden");
+        bigValueEl.className = "countdown" + (diffSec <= 30 ? " urgent" : diffSec > 60 ? " dim" : "");
+        bigValueEl.textContent = String(diffSec);
+        showDepTime(current);
+        return;
+      } else {
+        document.body.className = "state-departure";
+        setStationLabel(current, index);
+        stationNameEl.textContent = current.name;
+        stationNameEl.classList.remove("hidden");
+        bigValueEl.className = "avgang";
+        bigValueEl.textContent = "AVGÅNG";
+        showDepTime(current);
+      }
+    }
+
+    const depTimeEl = document.getElementById("depTime");
+    let session = 0;
+
+    let lastTimetableRefresh = 0;
+    async function refresh(apiKey, trainNo, id, forceTimetable = false) {
+      if (refreshInProgress || document.hidden || id !== session) return;
+      refreshInProgress = true;
+      try {
+        if (forceTimetable || Date.now() - lastTimetableRefresh >= 25000) {
+          const timetable = await fetchTimetable(apiKey, trainNo, runDate);
+          await addPlaceTypesToStops(timetable.terminus ? [...timetable.stops, timetable.terminus] : timetable.stops);
+          if (id !== session) return;
+          stops = timetable.stops;
+          cancelText = timetable.cancelText;
+          terminus = timetable.terminus;
+          routeLabel = timetable.route;
+          lastTimetableRefresh = Date.now();
+          renderTrainHeader(trainNo, routeLabel);
+          renderTerminusArrival();
+          runTick();
+        }
+        const deviation = await fetchCurrentDeviation(apiKey, trainNo);
+        if (id === session) {
+          showDeviation(deviation);
+          if (journeyDone(Date.now())) finish();
+        }
+      } catch (error) {
+        console.warn("Kunde inte uppdatera:", error);
+      } finally {
+        refreshInProgress = false;
+      }
+    }
+
+    // Klar: ankomsten är rapporterad, eller 30 minuter har gått sedan beräknad ankomst.
+    function journeyDone(now) {
+      // Helt inställt tåg: sluta hämta och låt skärmen slockna.
+      if (!stops.length && cancelText === "Tåget är inställt") return true;
+      if (currentStopIndex(now) !== -1) return false;
+      if (!terminus) return stops.length > 0 && now > stops[stops.length - 1].departureMs + 3600000;
+      const end = Math.max(terminus.arrivalMs, terminus.estimatedMs);
+      return (Boolean(terminus.actualLabel) && now > end + 120000) || now > end + 1800000;
+    }
+
+    // Stoppar all hämtning och låter skärmen slockna. Sista bilden ligger kvar.
+    function finish() {
+      runTick();
+      clearInterval(timerId);
+      clearInterval(refreshTimerId);
+      timerId = refreshTimerId = null;
+      activeRefresh = null;
+      releaseWakeLock();
+    }
+
+    let activeRefresh = null;
+    async function start() {
+      const apiKey = apiKeyInput.value.trim();
+      const trainNo = trainNoInput.value.trim();
+      if (!apiKey || !/^\d+$/.test(trainNo)) {
+        statusEl.textContent = "Fyll i API-nyckel och tågnummer.";
+        return;
+      }
+      const button = document.getElementById("btnStart");
+      button.disabled = true;
+      statusEl.textContent = "Hämtar…";
+      requestWakeLock();
+      try {
+        const timetable = await fetchTimetable(apiKey, trainNo);
+        if (!timetable.stops.length) throw new Error(timetable.cancelText === "Tåget är inställt" ? timetable.cancelText : "Hittade inga avgångar för tåget i dag");
+        localStorage.setItem(API_KEY_STORAGE, apiKey);
+        const id = ++session;
+        runDate = timetable.runDate;
+        stops = timetable.stops;
+        cancelText = timetable.cancelText;
+        terminus = timetable.terminus;
+        routeLabel = timetable.route;
+        renderTrainHeader(trainNo, routeLabel);
+        renderTerminusArrival();
+        showDeviation(null);
+        statusEl.textContent = "";
+        viewSearch.classList.add("hidden");
+        viewClock.classList.remove("hidden");
+        lastTimetableRefresh = Date.now();
+        lastKey = null;
+        blankUntil = 0;
+        lastPoll = 0;
+        activePoll = () => pollDeparture(apiKey, trainNo, id);
+        timerId = setInterval(() => { if (!document.hidden) runTick(); }, 1000);
+        runTick();
+        activeRefresh = () => refresh(apiKey, trainNo, id);
+        refreshTimerId = setInterval(activeRefresh, 30000);
+        activeRefresh();
+        // Platstyperna hämtas direkt, utan att klockan väntar på dem.
+        addPlaceTypesToStops(timetable.terminus ? [...timetable.stops, timetable.terminus] : timetable.stops)
+          .then(() => { if (id === session && timerId) runTick(); });
+      } catch (error) {
+        releaseWakeLock();
+        statusEl.textContent = "Fel: " + error.message;
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function stop() {
+      session++;
+      clearInterval(timerId);
+      clearInterval(refreshTimerId);
+      timerId = refreshTimerId = null;
+      activeRefresh = null;
+      releaseWakeLock();
+      document.body.className = "";
+      viewClock.classList.add("hidden");
+      document.getElementById("view-links").classList.add("hidden");
+      viewSearch.classList.remove("hidden");
+    }
+
+    document.getElementById("btnStart").addEventListener("click", start);
+    document.getElementById("btnStop").addEventListener("click", stop);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && timerId) {
+        requestWakeLock();
+        runTick();
+        if (activeRefresh) activeRefresh();
+      }
+    });
+  
+</script>
+
+  <script>
+    (function () {
+      const PLACES = [
+        ["Gävle", 60.6749, 17.1413],
+        ["Tierp", 60.3452, 17.5133],
+        ["Uppsala", 59.8586, 17.6389],
+        ["Stockholm", 59.3293, 18.0686, true],
+        ["Södertälje", 59.1955, 17.6253],
+        ["Eskilstuna", 59.3710, 16.5077],
+        ["Sala", 59.9211, 16.6064, true],
+        ["Västerås", 59.6099, 16.5448]
+      ];
+
+      const list = document.getElementById("wx-list");
+      const msg = document.getElementById("wx-msg");
+      const updated = document.getElementById("wx-updated");
+
+      const sv = n => n.toLocaleString("sv-SE", { maximumFractionDigits: 1 });
+
+      function render(data) {
+        list.textContent = "";
+        PLACES.forEach(([name, , , gap], i) => {
+          const c = data[i].current;
+          const snow = c.snowfall > 0;
+          const code = c.weather_code;
+          const freezing = [56, 57, 66, 67].includes(code);
+          const drizzle = (code >= 51 && code <= 57) || (c.precipitation > 0 && c.precipitation < 0.1);
+          const wet = c.precipitation > 0 || drizzle || freezing;
+          const row = document.createElement("div");
+          row.className = "row" + (snow ? " snow" : wet ? " rain" : "") + (gap ? " gap" : "");
+
+          const city = document.createElement("div");
+          city.className = "city"; city.textContent = name;
+          const vis = c.visibility;
+          const fog = code === 45 || code === 48 || (typeof vis === "number" && vis < 1000);
+          if (fog) {
+            const f = document.createElement("div");
+            f.className = "fog";
+            const visTxt = typeof vis === "number" ? ", sikt " + Math.round(vis / 50) * 50 + " m" : "";
+            f.textContent = (code === 48 ? "Rimfrostdimma" : "Dimma") + visTxt;
+            city.append(f);
+            row.classList.add("foggy");
+          }
+
+          const precip = document.createElement("div");
+          precip.className = "precip";
+          precip.textContent = snow ? "Snö " + sv(c.precipitation) + " mm"
+            : (code === 56 || code === 57) ? "Underkylt dugg"
+            : (code === 66 || code === 67) ? "Underkylt regn"
+            : drizzle ? "Duggregn"
+            : wet ? "Regn " + sv(c.precipitation) + " mm" : "Uppehåll";
+
+          const t = Math.round(c.temperature_2m);
+          const temp = document.createElement("div");
+          temp.className = "temp" + (t <= 0 ? " cold" : t >= 25 ? " warm" : "");
+          temp.textContent = (t < 0 ? "\u2212" + Math.abs(t) : t) + "°";
+
+          row.append(city, precip, temp);
+          list.append(row);
+        });
+      }
+
+      async function load() {
+        msg.textContent = "";
+        const url = "https://api.open-meteo.com/v1/forecast"
+          + "?latitude=" + PLACES.map(p => p[1]).join(",")
+          + "&longitude=" + PLACES.map(p => p[2]).join(",")
+          + "&current=temperature_2m,precipitation,snowfall,weather_code,visibility"
+          + "&timezone=Europe%2FStockholm";
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) throw new Error(res.status);
+          const data = await res.json();
+          render(data);
+          updated.textContent = "Uppdaterad " + new Date().toLocaleTimeString("sv-SE",
+            { hour: "2-digit", minute: "2-digit" });
+        } catch (e) {
+          msg.textContent = "Kunde inte hämta väder. Kontrollera nätet och tryck Uppdatera.";
+          updated.textContent = "Ingen data";
+        }
+      }
+
+      // Vyn öppnas/stängs från klockan. Väder hämtas bara medan vyn är öppen.
+      const view = document.getElementById("view-weather");
+      let timer = null;
+
+      function pauseWeather() {
+        if (timer !== null) { clearInterval(timer); timer = null; }
+      }
+
+      function resumeWeather() {
+        if (document.hidden || view.classList.contains("hidden") || timer !== null) return;
+        load();
+        timer = setInterval(load, 10 * 60 * 1000);
+      }
+
+      function openWeather() {
+        view.classList.remove("hidden");
+        view.scrollTop = 0;
+        // Eget steg i historiken, så att telefonens bakåt går till länksidan.
+        history.pushState({ weather: true }, "");
+        resumeWeather();
+      }
+
+      function closeWeather() {
+        view.classList.add("hidden");
+        pauseWeather();
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) pauseWeather();
+        else resumeWeather();
+      });
+
+      document.getElementById("btnWeather").addEventListener("click", openWeather);
+      document.getElementById("wx-back").addEventListener("click", () => {
+        if (history.state && history.state.weather) history.back();
+        else closeWeather();
+      });
+      window.addEventListener("popstate", () => {
+        if (!view.classList.contains("hidden")) closeWeather();
+      });
+      document.getElementById("wx-refresh").addEventListener("click", () => { load(); });
+})();
+  </script>
+
+  <script>
+    (function () {
+      const links = document.getElementById("view-links");
+      const logo = document.getElementById("vrLogo");
+      const open = () => { links.classList.remove("hidden"); links.scrollTop = 0; };
+      logo.setAttribute("role", "button");
+      logo.tabIndex = 0;
+      logo.addEventListener("click", open);
+      logo.addEventListener("keydown", e => { if (e.key === "Enter") open(); });
+    })();
+  </script>
+  <script>
+    (function () {
+      const logo = document.getElementById("linksLogo");
+      logo.src = document.getElementById("vrLogo").src;
+      const close = () => document.getElementById("view-links").classList.add("hidden");
+      logo.addEventListener("click", close);
+      logo.addEventListener("keydown", e => { if (e.key === "Enter") close(); });
+    })();
+  </script>
+  <script>
+    // VR-loggan på länksidan läggs exakt där den sitter på klocksidan, så att den inte hoppar.
+    (function () {
+      const from = document.getElementById("vrLogo");
+      const to = document.getElementById("linksLogo");
+      const links = document.getElementById("view-links");
+      function place() {
+        if (links.classList.contains("hidden")) return;
+        const r = from.getBoundingClientRect();
+        Object.assign(to.style, { position: "fixed", margin: "0", borderRadius: "10px",
+          left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+        const info = document.getElementById("linkTrainInfo");
+        const buttons = links.querySelectorAll("main > a, main > button");
+        const bottom = Math.max(...Array.from(buttons, b => b.getBoundingClientRect().bottom));
+        const free = r.top - bottom - info.offsetHeight;
+        // Lite extra luft ovanför, men utan att blocket går in i knappen längst ner.
+        info.style.top = bottom + Math.max(8, Math.min(free / 4 + 24, free - 8)) + "px";
+      }
+      from.addEventListener("click", place);
+      window.addEventListener("resize", place);
+      // Positioneras vid öppning och storleksändring, inte kontinuerligt.
+    })();
+  </script>
+  <script>
+    // Långa stationsnamn krymps så att innehållet får plats i den fasta ytan.
+    (function () {
+      const area = document.getElementById("infoArea");
+      const name = document.getElementById("stationName");
+      const last = document.getElementById("depTime");
+      let lastFit = "";
+      function fit() {
+        const signature = [name.textContent, last.textContent, area.clientWidth, area.clientHeight].join("|");
+        if (signature === lastFit) return;
+        lastFit = signature;
+        name.style.fontSize = "";
+        let size = parseFloat(getComputedStyle(name).fontSize);
+        while (size > 26 && last.getBoundingClientRect().bottom > area.getBoundingClientRect().bottom + 0.5) {
+          name.style.fontSize = (size -= 2) + "px";
+        }
+      }
+      new MutationObserver(fit).observe(area, { childList: true, characterData: true, subtree: true });
+      window.addEventListener("resize", () => { lastFit = ""; fit(); });
+    })();
+  </script>
+
+  <style>
+    #view-clock #depTime { cursor: pointer; touch-action: manipulation; }
+    #view-clock #depTime.dep-time-large {
+      font-size: 42px !important;
+      font-weight: 600 !important;
+      color: #d4d7db !important;
+    }
+  </style>
+  <script>
+    (() => {
+      const el = document.getElementById("depTime");
+      el.setAttribute("role", "button");
+      el.setAttribute("tabindex", "0");
+      el.setAttribute("aria-label", "Förstora avgångstid");
+      el.setAttribute("aria-pressed", "false");
+      function toggle() {
+        if (!el.textContent.trim()) return;
+        const large = el.classList.toggle("dep-time-large");
+        el.setAttribute("aria-pressed", String(large));
+        el.setAttribute("aria-label", large ? "Återställ avgångstid" : "Förstora avgångstid");
+      }
+      el.addEventListener("click", toggle);
+      el.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+      });
+    })();
+  </script>
+  <style>
+    #view-clock #bigValue.clock { cursor: pointer; touch-action: manipulation; }
+    #view-clock.clock-hidden #bigValue.clock { color: transparent; }
+  </style>
+  <script>
+    (() => {
+      const view = document.getElementById("view-clock");
+      const clock = document.getElementById("bigValue");
+      let hidden = false;
+      function toggle() {
+        if (!clock.classList.contains("clock") || clock.classList.contains("invisible")) return;
+        hidden = !hidden;
+        view.classList.toggle("clock-hidden", hidden);
+        clock.setAttribute("aria-label", hidden ? "Visa klockan" : "Dölj klockan");
+      }
+      clock.setAttribute("role", "button");
+      clock.setAttribute("tabindex", "0");
+      clock.setAttribute("aria-label", "Dölj klockan");
+      clock.addEventListener("click", toggle);
+      clock.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+      });
+    })();
+  </script>
+  <style id="studio-design">
+    :root {
+      color-scheme: dark;
+      --bg:#0b111b; --panel:#151e2b; --surface:#1c2838; --line:#334358;
+      --text:#e0e7f0; --muted:#9aabbe; --accent:#65b5ff; --green:#6bd6a3; --red:#ff777d;
+      --font:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    }
+    html,body,body.state-countdown,body.state-departure,
+    html:has(#view-clock:not(.hidden)),html:has(#view-clock:not(.hidden)) body {
+      background:var(--bg); color:var(--text); font-family:var(--font);
+    }
+    body { font-variant-numeric:tabular-nums; }
+    #view-search {
+      width:calc(100% - 32px); max-width:440px; padding:28px 22px;
+      background:var(--panel); border:1px solid var(--line); border-radius:22px;
+      box-shadow:0 18px 50px #0005; gap:16px;
+    }
+    #view-search h1 { font-size:30px; font-weight:600; letter-spacing:-1px; margin:0 0 8px; }
+    #view-search input { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:12px; font-size:21px; }
+    #view-search input::placeholder { color:var(--muted); }
+    #btnStart { background:#1769b7; color:#e7f1fc; font-weight:600; border-radius:12px; }
+    #view-clock { max-width:520px; padding:max(16px,env(safe-area-inset-top)) 22px max(16px,env(safe-area-inset-bottom)); }
+    #view-clock .top-bar { border-bottom:1px solid var(--line); min-height:42px; }
+    #view-clock #delayValue { color:var(--muted); font-weight:500; }
+    #view-clock #delayValue.late { color:var(--red); }
+    #view-clock #delayValue.early { color:var(--green); }
+    #view-clock .main-block { gap:0; padding-top:clamp(20px,4vh,42px); }
+    #view-clock #infoArea { gap:5px; }
+    #view-clock .label { font-size:16px; letter-spacing:2px; color:var(--accent); font-weight:600; }
+    #view-clock .station { color:var(--text); font-size:clamp(38px,11vw,64px); font-weight:600; letter-spacing:-1.6px; }
+    #view-clock .station-type { color:var(--muted); font-size:16px; letter-spacing:1.5px; }
+    #view-clock #trackInfo, #view-clock #trackInfo * { color:var(--muted) !important; }
+    #view-clock #subInfo { color:var(--muted); }
+    #view-clock #depTime, #view-clock #depTime * { color:var(--text) !important; }
+    #view-clock #depTime { font-weight:500; }
+    #view-clock .divider { border-color:var(--line); }
+    #view-clock .timer-divider { margin:0; }
+    #view-clock #bigValue { font-family:var(--font); font-weight:500; letter-spacing:-3px; }
+    #view-clock .countdown { color:var(--text); }
+    #view-clock .countdown.dim { color:#b9c7d7; }
+    #view-clock .countdown.urgent { color:var(--red); }
+    #view-clock .avgang { color:var(--green); font-weight:500 !important; letter-spacing:1px; }
+    #view-clock #bigValue.clock { color:var(--muted); font-size:clamp(40px,12vw,52px); letter-spacing:0; }
+    #view-clock #vrLogo { filter:brightness(.85) saturate(.8); border-radius:12px; }
+    #view-links { background:var(--bg); }
+    #view-links main { max-width:520px; padding:max(20px,env(safe-area-inset-top)) 18px 16px; gap:12px 10px; }
+    #view-links main > a, #view-links main > button {
+      height:68px; border:1px solid var(--line); border-radius:14px; font-size:17px; font-weight:600;
+      color:var(--text); background:var(--surface); box-shadow:0 3px 8px #0002;
+    }
+    #view-links main > .blue { background:#173658; border-color:#28537c; }
+    #view-links main > .green { background:#17382f; border-color:#285849; }
+    #view-links main > .yellow { background:#3a3320; border-color:#5a4b29; }
+    #view-links main > a:active, #view-links main > button:active { filter:brightness(1.25); }
+    #linkTrainInfo { gap:14px; padding:0 18px; color:var(--text); }
+    #view-links #btnStop { background:#202c3b; border:1px solid #3c4c61; border-radius:14px; color:var(--text); }
+    #linkTrainInfo .link-route { font-size:clamp(20px,5.5vw,27px); font-weight:600; letter-spacing:.2px; }
+    #linkTrainInfo .link-arrival { color:var(--muted); gap:12px; font-size:19px; }
+    #linkTrainInfo .link-arrival > div:first-child { font-size:24px; color:var(--text); font-weight:500; gap:16px; }
+    #view-links #linksLogo { filter:brightness(.85) saturate(.8); }
+    #view-weather { --bg:#0b111b; --row:var(--panel); --text:var(--text-main,#e0e7f0); --dim:var(--muted); }
+    #view-weather .row { border-radius:12px; }
+    #view-weather button { border-color:var(--line); border-radius:10px; }
+    button:focus-visible, input:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+    #view-clock #depTime .dep-new { color:var(--red) !important; }
+    #view-clock #depTime s { text-decoration-thickness:1px; }
+    #view-clock #bigValue.wait { font-size:clamp(34px,10vw,44px); letter-spacing:0; color:#c4c4c4; }
+    #view-clock #upcoming { width:100%; flex:1 1 0; min-height:150px; margin-bottom:14px; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; -webkit-overflow-scrolling:touch; margin-top:8px; font-size:18px; color:var(--text); }
+    #upcoming .up-row { display:grid; grid-template-columns:minmax(0,1fr) 40px 52px 52px; column-gap:8px; align-items:start; padding:6px 0; border-bottom:1px solid var(--line); line-height:1.3; text-align:left; }
+    #upcoming .up-row > span:first-child { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+    #upcoming .up-head { position:sticky; top:0; background:var(--bg); font-size:15px; font-weight:600; color:var(--muted); }
+    #upcoming b { text-align:center; }
+    #upcoming s { display:block; text-decoration-thickness:1px; }
+    #upcoming em { display:block; color:var(--red); }
+  </style>
+
+  <style>
+    #view-clock #upcoming { cursor:pointer; }
+    #view-clock #upcoming.list-hidden > * { visibility:hidden; }
+  </style>
+  <script>
+    // Tryck på stationslistan döljer den, tryck igen visar den.
+    (() => {
+      const list = document.getElementById("upcoming");
+      list.setAttribute("tabindex", "0");
+      const toggle = () => list.classList.toggle("list-hidden");
+      list.addEventListener("click", toggle);
+      list.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+      });
+    })();
+  </script>
+
+  <style>
+    #view-clock #alarmSlot { position:relative; width:100%; height:0; z-index:5; }
+    #view-clock #btnAlarm { position:absolute; right:0; top:calc(clamp(68px,20vw,106px) / 2); transform:translateY(-50%);
+      width:52px; height:52px; margin:0; padding:0; font-size:24px; border-radius:50%; cursor:pointer;
+      background:var(--surface); border:2px solid var(--line); filter:grayscale(1); opacity:.6; }
+    #view-clock #btnAlarm.armed { filter:none; opacity:1; border-color:var(--accent); background:#173658; }
+    #view-clock #btnAlarm.ringing { filter:none; opacity:1; border-color:var(--red); background:#6b1f26; }
+    #view-clock #bigValue.wait { padding-right:58px; box-sizing:border-box; }
+  
+    #view-links main > #btnWeather { grid-column:2; background:#8a4510; border-color:#c4681f; }
+      /* Grå menyknapp utan dämpningsfilter */
+    #view-clock #vrLogo, #view-links #linksLogo { filter:none; }
+      /* Mindre text för minuter kvar */
+    #view-clock #bigValue.clock { font-size:clamp(32px,9vw,40px); }
+      /* Meddelande om inställt tåg */
+    #cancelNotice { width:100%; box-sizing:border-box; margin:8px 0; padding:8px 12px; border:1px solid #ff8080; border-radius:8px; color:#ff8080; font-size:20px; font-weight:600; text-align:center; }
+      /* Aningen mindre siffror vid nedräkningen */
+    #view-clock #bigValue.countdown:not(.clock):not(.wait) { font-size:clamp(54px,16vw,84px); }
+      /* Ljusare text på informationssidan */
+    #linkTrainInfo, #linkTrainInfo .link-arrival, #linkTrainInfo .link-arrival > div:first-child { color:#e3e7ec; }
+      /* Trafik i egen ton, Väder lite längre ner */
+    #view-links main > #linkTraffic { background:#3a2b55; border-color:#5d4a80; }
+    #view-links main > #btnWeather { position:relative; top:16px; }
+      /* Grönt Dp vid driftplats */
+    #view-clock .label .dp { color:inherit; display:inline-block; width:0; white-space:pre; overflow:visible; }
+      /* Aningen gråare text i stationslistan (röda nya tider behåller sin färg) */
+    #view-clock #upcoming .up-row:not(.up-head) { color:#bcc4cf; }
+      /* Samma grå ton som i stationslistan */
+    #linkTrainInfo .link-arrival, #linkTrainInfo .link-arrival > div:first-child { color:#bcc4cf; }
+      /* Lättare förseningstext: siffran i färg, platsen mindre och grå */
+    #view-clock #delayValue { font-size:22px; font-weight:500; font-variant-numeric:tabular-nums; }
+    #view-clock #delayValue .delay-place { margin-left:8px; font-size:inherit; font-weight:inherit; color:inherit; }
+      /* Smalare förseningsrad: det nedre strecket närmare texten */
+    #view-clock .top-bar { min-height:0; padding-bottom:0; line-height:1.15; }
+  </style>
+  <script>
+    // Larm vid första stationen: ringer när det är 2 minuter kvar till avgång.
+    (() => {
+      const button = document.getElementById("btnAlarm");
+      const value = document.getElementById("bigValue");
+      const view = document.getElementById("view-clock");
+      let audio = null, armedFor = "", ringing = 0;
+
+      function beep(times) {
+        if (!audio) return;
+        audio.resume();
+        for (let i = 0; i < times; i++) {
+          const osc = audio.createOscillator(), gain = audio.createGain();
+          const start = audio.currentTime + i * 0.22;
+          osc.type = "square";
+          osc.frequency.value = 1500;
+          gain.gain.value = 0.5;
+          osc.connect(gain).connect(audio.destination);
+          osc.start(start);
+          osc.stop(start + 0.14);
+        }
+      }
+
+      function update() {
+        const first = stops[0];
+        const key = first ? first.signature + first.departureMs : "";
+        const atFirst = first && !view.classList.contains("hidden") && currentStopIndex(Date.now()) === 0;
+        // Nytt tåg, avslutad klocka eller avgånget tåg: stäng av larmet.
+        if (armedFor && (armedFor !== key || !atFirst)) { armedFor = ""; ringing = 0; }
+        if (armedFor && !ringing && first.departureMs - Date.now() <= 120000) ringing = Date.now();
+        // Larmet tystnar av sig självt efter 3 sekunder (marginal för timerns ojämnhet).
+        if (ringing && Date.now() - ringing >= 2900) { ringing = 0; armedFor = ""; }
+        if (ringing) {
+          beep(4);
+          if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
+        }
+        // Stäng av ljudmotorn när larmet inte behövs, den drar annars batteri.
+        if (!armedFor && !ringing && audio && audio.state === "running") audio.suspend();
+        const waiting = value.classList.contains("wait") && !value.classList.contains("invisible");
+        button.classList.toggle("hidden", !(ringing || (atFirst && waiting)));
+        button.classList.toggle("armed", Boolean(armedFor));
+        button.classList.toggle("ringing", Boolean(ringing));
+        button.setAttribute("aria-label", ringing ? "Stäng av larmet" : armedFor ? "Larm på, 2 minuter före avgång" : "Slå på larm 2 minuter före avgång");
+        button.setAttribute("aria-pressed", String(Boolean(armedFor)));
+      }
+
+      button.addEventListener("click", () => {
+        if (armedFor) {
+          armedFor = ""; ringing = 0;
+          if (navigator.vibrate) navigator.vibrate(0);
+        } else if (stops[0]) {
+          // Ljudet måste startas av ett tryck, och ett kort pip visar att det hörs.
+          audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+          armedFor = stops[0].signature + stops[0].departureMs;
+          beep(1);
+        }
+        update();
+      });
+      setInterval(update, 1000);
+    })();
+  </script>
+
+<script>
+    // Bakåtpilen: länksidan -> klockan, även efter besök på en länk.
+    (function () {
+      const KEY = "tagVy";
+      const links = document.getElementById("view-links");
+      const logo = document.getElementById("vrLogo");
+      const push = () => { if (!(history.state && history.state.links)) history.pushState({ links: true }, ""); };
+      logo.addEventListener("click", push);
+      logo.addEventListener("keydown", e => { if (e.key === "Enter") push(); });
+      const back = () => { if (history.state && history.state.links) history.back(); };
+      document.getElementById("linksLogo").addEventListener("click", back);
+      document.getElementById("linksLogo").addEventListener("keydown", e => { if (e.key === "Enter") back(); });
+      document.getElementById("btnStop").addEventListener("click", () => { sessionStorage.removeItem(KEY); back(); });
+      // Kom ihåg tåget när klockan har startat.
+      const clock = document.getElementById("view-clock");
+      new MutationObserver(() => {
+        if (!clock.classList.contains("hidden")) sessionStorage.setItem(KEY, document.getElementById("trainNo").value.trim());
+      }).observe(clock, { attributes: true, attributeFilter: ["class"] });
+      window.addEventListener("popstate", () => {
+        if (clock.classList.contains("hidden")) return;
+        links.classList.toggle("hidden", !(history.state && (history.state.links || history.state.weather)));
+      });
+      // Har sidan laddats om efter en länk: starta samma tåg och visa samma sida igen.
+      async function restore() {
+        const state = history.state;
+        const train = sessionStorage.getItem(KEY);
+        if (!train || !state || !(state.links || state.weather)) return;
+        document.getElementById("trainNo").value = train;
+        await start();
+        if (!clock.classList.contains("hidden")) logo.click();
+      }
+      restore();
+    })();
+  </script>
+</body>
+</html>
