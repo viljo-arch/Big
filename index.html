@@ -166,8 +166,15 @@
     .lage-map .lage-train.waiting { color:var(--accent); }
     .lage-map .lage-train.me { border-color:#f5d11e; font-weight:700; }
 
+    /* Ankomst och avgång bredvid varandra */
+    #view-clock #depTime.both { display:flex; justify-content:center; gap:22px; }
+    #view-clock #depTime { flex:0 0 auto; }
+    #depTime .time-part { display:flex; align-items:baseline; gap:7px; }
+    #view-clock #depTime small { font-size:18px; font-weight:400; color:var(--muted) !important; }
+    #view-clock #depTime.both.dep-time-large { font-size:min(40px,10vw) !important; gap:16px; }
+
     /* Blå knapp längst ner: visar tåget och byter tågnummer */
-    #btnTrain { flex:0 0 auto; width:auto; min-width:112px; height:44px; margin:auto 0 8px; padding:0 16px; font-size:16px; font-weight:500;
+    #btnTrain { flex:0 0 auto; width:auto; min-width:112px; height:44px; margin:0; padding:0 16px; font-size:16px; font-weight:500;
       color:#a9b9cc; background:#14233a; border:1px solid #28405f; border-radius:12px; }
     #view-clock #upcoming, #view-clock #trainMap { min-height:112px !important; }
     #btnTrain:active { filter:brightness(1.25); }
@@ -182,6 +189,104 @@
     #mapStatus.failed { color:var(--red); }
     #trainMap .lage-row { min-height:32px; }
     #trainMap .lage-row:first-child { border-top:0; }
+
+    /* Liten knapp till länksidan. Ytan att trycka på är större än det som syns. */
+    #bottomRow { position:relative; flex:0 0 auto; display:flex; justify-content:center; width:100%; margin:auto 0 8px; }
+    #btnLinks { position:absolute; right:-8px; top:-2px; width:48px; height:48px; margin:0; padding:0; background:none; border:0; border-radius:0;
+      display:flex; align-items:center; justify-content:center; cursor:pointer; }
+    #btnLinks span { width:32px; height:32px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:500;
+      line-height:1; color:#7d8da1; border:1px solid #243347; border-radius:9px; }
+    #btnLinks:active span { filter:brightness(1.4); }
+
+    /* Länksidan */
+    #view-links { position:fixed; inset:0; z-index:95; overflow-y:auto; overscroll-behavior:contain; background:var(--bg); color:var(--text); text-align:left; }
+    #view-links main { max-width:520px; margin:0 auto; padding:max(14px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom)); }
+    #view-links header { display:flex; align-items:center; justify-content:space-between; }
+    #view-links h1 { margin:0; font-size:24px; font-weight:600; letter-spacing:-.5px; }
+    #view-links h2 { margin:24px 0 4px; font-size:13px; font-weight:600; letter-spacing:1px; color:var(--accent); }
+    #view-links a { display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:50px; padding:6px 0; box-sizing:border-box;
+      border-bottom:1px solid var(--line); color:var(--text); text-decoration:none; }
+    #view-links a:active { background:var(--panel); }
+    #view-links a b { font-size:17px; font-weight:500; }
+    #view-links a span { font-size:14px; color:var(--muted); text-align:right; }
+    #btnCloseLinks { width:auto; height:44px; margin:0; padding:0 16px; font-size:16px; font-weight:500; color:#a9b9cc; background:#14233a; border:1px solid #28405f; border-radius:12px; }
+
+    #view-links nav button { display:flex; align-items:center; justify-content:space-between; gap:14px; width:100%; min-height:50px; margin:0; padding:6px 0; box-sizing:border-box;
+      background:none; border:0; border-bottom:1px solid var(--line); border-radius:0; color:var(--text); text-align:left; }
+    #view-links button, #view-weather button { font-family:inherit; }
+    #view-links nav button:active { background:var(--panel); }
+    #view-links nav b { font-size:17px; font-weight:500; }
+    #view-links nav span { font-size:14px; font-weight:400; color:var(--muted); text-align:right; }
+
+    /* Störningar */
+    #view-lage, #view-stor { position:fixed; inset:0; z-index:100; display:flex; flex-direction:column; background:var(--bg); color:var(--text); text-align:left; }
+    #lageTop, #storTop { flex:0 0 auto; display:flex; align-items:flex-start; gap:6px; width:100%; max-width:520px; margin:0 auto; padding:max(8px,env(safe-area-inset-top)) 12px 8px; box-sizing:border-box; }
+    #lageBack, #storBack { flex:0 0 auto; display:flex; align-items:center; justify-content:center; width:44px; height:36px; margin:0; padding:0; color:var(--text); background:var(--surface); border:1px solid var(--line); border-radius:10px; }
+    #lageBack:active, #storBack:active { filter:brightness(1.25); }
+    #lageStatus, #storStatus { flex:1 1 0; min-width:0; padding:8px 6px; font-size:13px; line-height:18px; text-align:center; color:var(--muted); background:var(--panel); border:1px solid var(--line); border-radius:10px; }
+    #lageNr { display:block; width:76px; height:36px; margin:0; padding:0 6px; box-sizing:border-box; font-size:16px; font-weight:600; text-align:center; color:var(--text);
+      background:var(--surface); border:1px solid var(--line); border-radius:10px; }
+    #lageNr::placeholder { color:var(--muted); font-weight:400; }
+    #lageMap { flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain; width:100%; max-width:520px; margin:0 auto; box-sizing:border-box;
+      padding:12px 14px max(16px,env(safe-area-inset-bottom)); font-size:18px; line-height:1.2; border-top:1px solid var(--line); }
+    #lageStatus.failed, #storStatus.failed { color:var(--red); border-color:var(--red); }
+    #storList { flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain; width:100%; max-width:520px; margin:0 auto;
+      padding:12px 12px max(20px,env(safe-area-inset-bottom)); border-top:1px solid var(--line); }
+    #storList article { padding:12px 14px; margin-bottom:10px; background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--red); border-radius:12px; }
+    #storList article.old { border-left-color:var(--muted); }
+    #storList h3 { font-size:18px; font-weight:600; line-height:1.3; overflow-wrap:anywhere; }
+    #storList p { margin-top:6px; font-size:16px; line-height:1.4; white-space:pre-line; overflow-wrap:anywhere; color:#cbd3dd; }
+    #storList .stor-county { margin:0 0 4px; font-size:14px; color:var(--muted); }
+    #storList .stor-time { font-size:14px; color:var(--muted); }
+    #storList .stor-empty { margin:40px 0 0; text-align:center; }
+
+    /* Väder */
+    #view-weather {
+      --bg: #12161b; --row: #1b2128; --text: #eef2f6; --dim: #7d8a98;
+      --rain: #4aa8ff; --snow: #cfe6ff; --cold: #7cc4ff; --warm: #ffb454;
+      position: fixed; inset: 0; z-index: 100; overflow-y: auto;
+      background: var(--bg); color: var(--text); text-align: left;
+      -webkit-overflow-scrolling: touch;
+    }
+    #view-weather main { max-width: 480px; margin: 0 auto; padding: 8px;
+      padding-top: max(8px, env(safe-area-inset-top));
+      padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+    #view-weather header { display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 8px; padding: 4px 6px 8px; color: var(--dim); font-size: 14px; }
+    #view-weather header span { flex: 1 1 auto; text-align: center; }
+    #view-weather button { width: auto; background: none; border: 1px solid var(--dim);
+      color: var(--text); border-radius: 6px; padding: 10px 14px; font-size: 16px; font-weight: 400; }
+    #view-weather button:focus-visible { outline: 2px solid var(--rain); outline-offset: 2px; }
+    #view-weather .row { display: grid; grid-template-columns: 1fr auto auto; align-items: center;
+      gap: 12px; background: var(--row); border-left: 6px solid var(--dim);
+      border-radius: 6px; padding: 10px 12px; margin-bottom: 9px; }
+    #view-weather .fog { font-size: 14px; font-weight: 600; color: #c9b8ff; margin-top: 2px; }
+    #view-weather .row.foggy { border-left-color: #a58bff; }
+    #view-weather .row.rain.foggy { border-left-color: var(--rain); }
+    #view-weather .row.snow.foggy { border-left-color: var(--snow); }
+    #view-weather .row.gap { margin-top: 22px; }
+    #view-weather .row.rain { border-left-color: var(--rain); }
+    #view-weather .row.snow { border-left-color: var(--snow); }
+    #view-weather .city { font-size: 20px; font-weight: 600; }
+    #view-weather .precip { font-size: 16px; color: var(--dim); text-align: right; min-width: 92px; }
+    #view-weather .rain .precip { color: var(--rain); font-weight: 700; }
+    #view-weather .snow .precip { color: var(--snow); font-weight: 700; }
+    #view-weather .temp { font-size: 28px; font-weight: 700; min-width: 76px; text-align: right;
+      font-variant-numeric: tabular-nums; }
+    #view-weather .temp.cold { color: var(--cold); }
+    #view-weather .temp.warm { color: var(--warm); }
+    #wx-msg { padding: 8px 6px; color: var(--warm); font-size: 14px; }
+    #view-weather button { height:48px; }
+    #view-weather { --bg:#0b111b; --row:var(--panel); --text:var(--text-main,#e0e7f0); --dim:var(--muted); }
+    #view-weather .row { border-radius:12px; }
+    #view-weather button { border-color:var(--line); border-radius:10px; }
+    @media (max-width:360px) {
+      #view-weather .row { gap:8px; padding:10px 8px; }
+      #view-weather .city { font-size:18px; }
+      #view-weather .precip { font-size:14px; min-width:0; }
+      #view-weather .temp { font-size:24px; min-width:52px; }
+      #view-weather button { padding:8px 10px; font-size:14px; }
+    }
 
     /* Byt tåg: samma formulär som vid start, ovanpå klockan */
     #backdrop { position:fixed; inset:0; z-index:90; background:#000a; }
@@ -231,9 +336,69 @@
         <div id="mapStatus" role="status"></div>
         <div id="mapRows"></div>
       </div>
-      <button id="btnTrain" type="button" aria-label="Byt tågnummer"></button>
+      <div id="bottomRow">
+        <button id="btnTrain" type="button" aria-label="Byt tågnummer"></button>
+        <button id="btnLinks" type="button" aria-label="Länkar"><span>L</span></button>
+      </div>
     </div>
 
+  </div>
+
+  <!-- Länksidan -->
+  <div id="view-links" class="hidden" role="dialog" aria-label="Länkar">
+    <main>
+      <header><h1>Länkar</h1><button id="btnCloseLinks" type="button">Tillbaka</button></header>
+      <h2>Trafikläget och väder</h2>
+      <nav>
+        <button id="btnLage" type="button"><b>Tågkartan</b><span>Din sträcka, i helsida</span></button>
+        <button id="btnStor" type="button"><b>Störningar</b><span>Dina län, senaste dygnet</span></button>
+        <a href="https://www.malardalstrafik.se/trafikstatus/" target="_blank" rel="noopener"><b>Läget för Mälartåg</b><span>Mälardalstrafik</span></a>
+        <a href="http://malartag.otag.se/" target="_blank" rel="noopener"><b>MT Trafiköversikt</b><span>Mälartåg</span></a>
+        <a href="intent://xn--tgstationen-x8a.se/#Intent;scheme=https;package=com.potatiz.tagtavlan;end"><b>Tågstationen</b><span>Öppnar appen</span></a>
+        <button id="btnWeather" type="button"><b>Väder</b><span>Gävle till Eskilstuna, just nu</span></button>
+      </nav>
+      <h2>Banarbeten</h2>
+      <nav>
+        <a href="https://www.trafikverket.se/resa-och-trafik/jarnvag/aktuella-arbeten-pa-jarnvagen" target="_blank" rel="noopener"><b>Arbeten på järnvägen</b><span>Trafikverket</span></a>
+        <a href="https://www.malardalstrafik.se/trafikinformation/planerade-trafikaendringar/" target="_blank" rel="noopener"><b>Planerade ändringar</b><span>Mälartåg</span></a>
+      </nav>
+      <h2>Övrigt</h2>
+      <nav>
+        <a href="http://www.bromsax31.se/malar/" target="_blank" rel="noopener"><b>Bromsprocent</b><span>För Er1 och X50</span></a>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Tågkartan i helsida: samma karta som i rutan på framsidan -->
+  <div id="view-lage" class="hidden">
+    <div id="lageTop">
+      <button id="lageBack" type="button" aria-label="Tillbaka till länksidan"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
+      <div id="lageStatus" role="status"></div>
+      <form id="lageForm"><input id="lageNr" type="tel" inputmode="numeric" enterkeyhint="go" maxlength="6" placeholder="Tågnr" aria-label="Visa annat tågnummer" autocomplete="off" /></form>
+    </div>
+    <div id="lageMap" class="lage-map"></div>
+  </div>
+
+  <!-- Störningar -->
+  <div id="view-stor" class="hidden">
+    <div id="storTop">
+      <button id="storBack" type="button" aria-label="Tillbaka till länksidan"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
+      <div id="storStatus" role="status"></div>
+    </div>
+    <div id="storList"></div>
+  </div>
+
+  <!-- Vädervy -->
+  <div id="view-weather" class="hidden">
+    <main>
+      <header>
+        <button id="wx-back" type="button">← Länkar</button>
+        <span id="wx-updated">Hämtar…</span>
+        <button id="wx-refresh" type="button">Uppdatera</button>
+      </header>
+      <div id="wx-list"></div>
+      <div id="wx-msg" role="status"></div>
+    </main>
   </div>
 
   <script>
@@ -512,7 +677,6 @@
 
       for (const d of departures) {
         d.arrived = arrivedAt.has(d.signature);
-        d.arrivalMs = arrivalTimes[d.signature]?.ms || 0;
         d.arrivalLabel = arrivalTimes[d.signature]?.time || "";
         d.newArrivalLabel = arrivalTimes[d.signature]?.newTime || "";
         d.track = arrivalTracks[d.signature] || d.depTrack || "";
@@ -671,23 +835,37 @@
       }
     }
 
-    // Ny beräknad avgångstid: ordinarie tid stryks över och den nya står under i rött.
+    // En tid. Är den ändrad stryks den ordinarie över och den nya står under i rött.
+    function timeParts(planned, changed) {
+      if (!changed || changed === planned) return [planned];
+      const old = document.createElement("s");
+      old.textContent = planned;
+      const next = document.createElement("div");
+      next.className = "dep-new";
+      next.textContent = changed;
+      return [old, next];
+    }
+
+    // Avgångstiden, eller både ankomst och avgång när tåget står en stund på stationen.
     let shownDepTime = null;
     function showDepTime(stop) {
-      const key = stop ? stop.timeLabel + "|" + stop.newTimeLabel : "";
+      const both = Boolean(stop && stop.arrivalLabel && stop.arrivalLabel !== stop.timeLabel);
+      const key = stop ? [both, stop.arrivalLabel, stop.newArrivalLabel, stop.timeLabel, stop.newTimeLabel].join("|") : "";
       if (key === shownDepTime) return;
       shownDepTime = key;
-      if (!stop) { depTimeEl.textContent = ""; return; }
-      if (!stop.newTimeLabel || stop.newTimeLabel === stop.timeLabel) {
-        depTimeEl.textContent = stop.timeLabel;
+      depTimeEl.classList.toggle("both", both);
+      if (!both) {
+        depTimeEl.replaceChildren(...(stop ? timeParts(stop.timeLabel, stop.newTimeLabel) : []));
         return;
       }
-      const old = document.createElement("s");
-      old.textContent = stop.timeLabel;
-      const changed = document.createElement("div");
-      changed.className = "dep-new";
-      changed.textContent = stop.newTimeLabel;
-      depTimeEl.replaceChildren(old, changed);
+      depTimeEl.replaceChildren(...[["Ank", stop.arrivalLabel, stop.newArrivalLabel], ["Avg", stop.timeLabel, stop.newTimeLabel]].map(([label, planned, changed]) => {
+        const part = document.createElement("div"), name = document.createElement("small"), time = document.createElement("div");
+        part.className = "time-part";
+        name.textContent = label;
+        time.append(...timeParts(planned, changed));
+        part.append(name, " ", time);
+        return part;
+      }));
     }
 
     // Alla stationer efter den som visas överst, i en lista som går att skrolla.
@@ -838,8 +1016,8 @@
         setText(stationNameEl, current.name);
         stationNameEl.classList.remove("hidden");
         showDepTime(current);
-        // På väg: tid till ankomst. Vid station: tid till avgång.
-        if (index > 0) big.text = "~ " + minutesTo(current.arrived ? current.departureMs : current.arrivalMs || current.departureMs);
+        // Alltid tid till avgång. Har ordinarie avgångstid passerat innan tåget är framme gäller den nya beräknade tiden.
+        if (index > 0) big.text = "~ " + minutesTo(current.departureMs > now ? current.departureMs : current.estimatedMs);
         // Första stationen: tid kvar till avgång tills 120-sekundersnedräkningen börjar.
         if (index === 0) {
           const min = Math.ceil(diffSec / 60);
@@ -1015,6 +1193,24 @@
       apiKeyInput.select();
     });
     window.addEventListener("popstate", cancelSearch);
+
+    // Länksidan läggs ovanpå klockan, som fortsätter gå. Telefonens bakåtknapp stänger den.
+    const viewLinks = document.getElementById("view-links");
+    document.getElementById("btnLinks").addEventListener("click", () => {
+      if (!viewLinks.classList.contains("hidden")) return;
+      history.pushState({ links: true }, "");
+      viewLinks.classList.remove("hidden");
+      viewLinks.scrollTop = 0;
+    });
+    function closeLinks() {
+      if (viewLinks.classList.contains("hidden")) return;
+      viewLinks.classList.add("hidden");
+      if (history.state && history.state.links) history.back();
+    }
+    document.getElementById("btnCloseLinks").addEventListener("click", closeLinks);
+    // Bakåt från Störningar eller Väder går till länksidan, inte hela vägen till klockan.
+    window.addEventListener("popstate", () => { if (!(history.state && history.state.links)) closeLinks(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && history.state && history.state.links) history.back(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") cancelSearch(); });
     for (const el of [apiKeyInput, trainNoInput]) el.addEventListener("keydown", e => { if (e.key === "Enter") start(); });
     document.getElementById("btnStart").addEventListener("click", start);
@@ -1202,9 +1398,29 @@
         return p && q ? Math.hypot((p[0] - q[0]) * 111.3 * Math.cos((p[1] + q[1]) * Math.PI / 360), (p[1] - q[1]) * 111.3) : NaN;
       }
 
-      // Var på sträckan ligger platsen? null = vid sidan av, undefined = okänt.
+      // Alla platser som det egna tåget passerade på sin förra tur, även de som inte annonseras.
+      // Visar vilken linje det kör när flera går bredvid varandra. Saknas turen används bara koordinaterna.
+      let line = { nr: "", places: [] };
+      async function loadLine(apiKey, nr, own) {
+        if (line.nr === nr) return;
+        try {
+          const from = new Date(Date.now() - 48 * 3600000).toISOString();
+          const seen = await announcements(apiKey, `<EQ name="AdvertisedTrainIdent" value="${esc(nr)}"/><EXISTS name="TimeAtLocation" value="true"/><GT name="AdvertisedTimeAtLocation" value="${from}"/>`);
+          const runs = groupRuns(seen.filter(x => runId(x) !== own))
+            .map(r => ({ nr, places: [...new Set(r.sort(byActual).map(x => x.LocationSignature))], detailed: r.some(x => !x.Advertised) }));
+          line = runs.sort((a, b) => b.places.length - a.places.length)[0] || { nr, places: [] };
+        } catch (_) {}
+      }
+
+      // Var på sträckan ligger platsen? null = vid sidan av, PARALLEL = på en annan linje bredvid, undefined = okänt.
+      const PARALLEL = "parallel";
       function placeOnRoute(sig, route, idx) {
         if (idx[sig] !== undefined) return idx[sig];
+        const at = line.places.indexOf(sig);
+        if (at >= 0) {
+          const before = line.places.slice(0, at).reverse().find(s => idx[s] !== undefined);
+          if (before !== undefined) return idx[before] + .5;
+        }
         if (!points?.[sig]) return undefined;
         let best = null, least = Infinity;
         for (let k = 0; k < route.length - 1; k++) {
@@ -1212,12 +1428,20 @@
           const detour = km(route[k], sig) + km(sig, route[k + 1]) - length;
           if (detour <= Math.max(2, length * .12) && detour < least) { least = detour; best = k + .5; }
         }
-        return best;
+        if (best === null) return null;
+        // Är linjens alla platser kända och den här inte är en av dem går tåget en annan väg.
+        return line.detailed && [best - .5, best + .5].every(k => line.places.includes(route[k])) ? PARALLEL : best;
       }
 
-      const byPlan = (a, b) => planned(a) - planned(b);
+      const departs = x => x.ActivityType === "Avgang";
+      const byPlan = (a, b) => planned(a) - planned(b)
+        || (a.LocationSignature === b.LocationSignature ? departs(a) - departs(b) : (actual(a) || Infinity) - (actual(b) || Infinity)) || 0;
       const byActual = (a, b) => actual(a) - actual(b) || planned(a) - planned(b) || (a.ActivityType === "Avgang") - (b.ActivityType === "Avgang");
       const minutesSince = x => (Date.now() - actual(x)) / 60000;
+
+      // Det tåget har kvar enligt tidtabellen. Ankomst och avgång kan ha samma ordinarie tid.
+      const remaining = (recs, last) => recs.filter(x => !actual(x) && (x.LocationSignature === last.LocationSignature
+        ? departs(x) && !departs(last) : planned(x) > planned(last)));
 
       // Framme: tåget har ankommit till sin slutstation, eller har en annonserad ankomst utan någon fortsättning.
       const atDestination = (x, final) => x.ActivityType === "Ankomst" && Boolean(actual(x))
@@ -1228,7 +1452,7 @@
       function needsFollowing(recs, idx) {
         const on = recs.filter(x => idx[x.LocationSignature] !== undefined).sort(byPlan);
         const last = on.filter(x => actual(x)).sort(byActual).pop();
-        return Boolean(last) && last === on[on.length - 1] && !atDestination(last, true) && minutesSince(last) < 45;
+        return Boolean(last) && !remaining(on, last).length && !atDestination(last, true) && minutesSince(last) < 45;
       }
 
       // Heltal = på en station, halvtal = mellan två stationer.
@@ -1241,7 +1465,7 @@
         if (!last) return { dir, recs, pos: 0, delay: Math.max(0, overdue(recs[0])) };
         const i = idx[last.LocationSignature];
         let pos = last.ActivityType === "Avgang" ? i + dir / 2 : i;
-        const final = last === recs[recs.length - 1];
+        const ahead = remaining(recs, last), final = !ahead.length;
         let ended = atDestination(last, final);
         let latest = last, left = false;
         if (final && !ended) {
@@ -1250,17 +1474,22 @@
           if (off) {
             latest = off;
             const place = placeOnRoute(off.LocationSignature, route, idx);
-            if (place === null) left = true;
+            if (place === null || place === PARALLEL) left = true;
             else if (place !== undefined && !dir) {
               // Tåget har bara setts på en station i kartan. Den nya platsen visar åt vilket håll det kör.
               dir = Math.sign(place - i);
               pos = place;
             } else if (place !== undefined) pos = dir > 0 ? Math.max(pos, place) : Math.min(pos, place);
           }
+          else {
+            // Nästa stopp ligger på en annan linje: tåget har svängt av.
+            const stop = all.filter(x => !actual(x) && planned(x) > planned(last)).sort(byPlan)[0];
+            if (stop && placeOnRoute(stop.LocationSignature, route, idx) === PARALLEL) left = true;
+          }
           // Okänd fortsättning: ett stopp får vara i 15 minuter, mellan två platser kan det dröja 30.
           ended = atDestination(latest, false) || minutesSince(latest) > (latest.ActivityType === "Ankomst" ? 15 : 30);
         }
-        const next = recs.slice(recs.indexOf(last) + 1).find(x => !actual(x));
+        const next = ahead[0];
         const reported = Math.round((actual(latest) - planned(latest)) / 60000);
         // Nästa rapport är sen: då är tåget minst så många minuter försenat.
         const late = overdue(next);
@@ -1274,9 +1503,10 @@
       }
 
       let timer = null, run = 0, shownNr = "", scrolled = false, updatedAt = "", lastPos = null;
-      const box = document.getElementById("trainMap");
-      const map = document.getElementById("mapRows");
-      const statusLine = document.getElementById("mapStatus");
+      // Kartan ritas i rutan på framsidan, eller på den egna sidan när den är öppen. Bara en i taget.
+      const front = document.getElementById("trainMap");
+      let box = front, map = document.getElementById("mapRows"), statusLine = document.getElementById("mapStatus");
+      let full = false, fullNr = "";
 
       function draw(route, trains) {
         let html = "";
@@ -1302,7 +1532,7 @@
 
       // Var 15:e sekund hämtas allt som har ändrats sedan förra svaret, enligt Trafikverkets löpnummer (changeid).
       // Ändringstiden (ModifiedTime) duger inte till det: poster kommer inte i tidsordning och kan då missas.
-      // Varannan minut hämtas hela sträckan igen som kontroll.
+      // Var tionde minut hämtas hela sträckan igen som kontroll.
       let cache = null;
       const recordKey = x => x.ActivityId || [runId(x), x.LocationSignature, x.ActivityType, x.AdvertisedTimeAtLocation].join("|");
 
@@ -1322,6 +1552,7 @@
         const me = chosen.filter(x => !x.Canceled).sort((a, b) => planned(a) - planned(b));
         if (!me.length) throw new Error("tåg " + nr + " är inställt");
         const data = { nr, own: runId(me[0]), route: [...new Set(me.map(x => x.LocationSignature))], records: new Map(), known: new Set(), since: "", loadedAt: Date.now() };
+        data.loaded = new Set(data.route);
         merge(data, chosen);
         const all = await query(apiKey, `${atStations(data.route)}${between("-03:00:00", "02:00:00")}`, ' changeid="0"');
         merge(data, all.items);
@@ -1339,7 +1570,7 @@
         try {
           const apiKey = apiKeyInput.value.trim();
           let data = cache;
-          if (!data || data.nr !== nr || !data.since || Date.now() - data.loadedAt > 115000) {
+          if (!data || data.nr !== nr || !data.since || Date.now() - data.loadedAt > 595000) {
             data = await loadAll(apiKey, nr);
             if (id !== run) return;
             cache = data;
@@ -1347,7 +1578,11 @@
             // Stationerna i kartan, det egna tåget överallt och de tåg som följs mellan stationerna.
             const wanted = `<OR>${atStations(data.route)}<EQ name="AdvertisedTrainIdent" value="${esc(nr)}"/>${trainList(data.known)}</OR>`;
             const changed = await query(apiKey, `${wanted}${between("-06:00:00", "02:00:00")}`, ` changeid="${data.since}" includedeletedobjects="true"`)
-              .catch(error => { data.loadedAt = 0; throw error; });
+              .catch(error => {
+                // Tappad uppkoppling (TypeError): fortsätt från samma löpnummer. Andra fel: börja om från början.
+                if (!(error instanceof TypeError)) data.loadedAt = 0;
+                throw error;
+              });
             if (id !== run) return;
             merge(data, changed.items);
             // Är svaret tomt behålls det förra löpnumret.
@@ -1359,12 +1594,21 @@
           if (!me.length) { cache = null; throw new Error("tåg " + nr + " är inställt"); }
           const route = data.route = [...new Set(me.map(x => x.LocationSignature))];
           const idx = Object.fromEntries(route.map((s, i) => [s, i]));
+          // Platser som har tillkommit när det egna tåget passerade: hämta bara dem.
+          const added = route.filter(s => !data.loaded.has(s));
+          if (added.length) {
+            const there = await announcements(apiKey, `${atStations(added)}${between("-03:00:00", "02:00:00")}`);
+            if (id !== run) return;
+            merge(data, there);
+            added.forEach(s => data.loaded.add(s));
+            records = current();
+          }
           // Tåg som kör förbi utan att annonseras: hämta var de har rapporterats den senaste tiden, även utanför kartan.
           const fresh = new Set(groupRuns(records).filter(r => runId(r[0]) !== data.own && needsFollowing(r, idx))
             .map(r => r[0].AdvertisedTrainIdent).filter(t => !data.known.has(t)));
           if (fresh.size) {
-            await loadPoints(apiKey);
-            const seen = await announcements(apiKey, `${trainList(fresh)}<GT name="TimeAtLocation" value="$dateadd(-00:45:00)"/>`);
+            await Promise.all([loadPoints(apiKey), loadLine(apiKey, nr, data.own)]);
+            const seen = await announcements(apiKey, `${trainList(fresh)}<OR><GT name="TimeAtLocation" value="$dateadd(-00:45:00)"/><AND>${between("-00:10:00", "00:30:00")}</AND></OR>`);
             if (id !== run) return;
             merge(data, seen);
             fresh.forEach(t => data.known.add(t));
@@ -1398,7 +1642,7 @@
         }
         // När resan är slut stannar klockan, och då slutar även kartan att hämta.
         // Räknat från förra hämtningens start, så att det blir var 15:e sekund även på långsamt nät.
-        if (id === run && timerId !== null) timer = setTimeout(() => update(nr, id), Math.max(1000, wait - (Date.now() - started)));
+        if (id === run && (full || timerId !== null)) timer = setTimeout(() => update(nr, id), Math.max(1000, wait - (Date.now() - started)));
       }
 
       function pause() {
@@ -1423,18 +1667,19 @@
 
       // Tryck på rutan: stationslista -> tågkarta -> tomt -> stationslista.
       const list = document.getElementById("upcoming");
-      let mode = Number(sessionStorage.getItem("ruta")) || 0, fetching = false, shownSession = -1;
+      let mode = Number(sessionStorage.getItem("ruta")) || 0, fetching = false, shownKey = "";
 
       // Kartan hämtar bara när den verkligen syns.
       function sync() {
-        const visible = mode === 1 && !document.hidden && !viewClock.classList.contains("hidden");
+        const key = full ? "helsida " + fullNr : "ruta " + session;
+        const visible = !document.hidden && (full || mode === 1 && viewLinks.classList.contains("hidden") && !viewClock.classList.contains("hidden"));
         if (!visible) {
           if (fetching) pause();
           fetching = false;
-        } else if (shownSession !== session) {
-          shownSession = session;
+        } else if (shownKey !== key) {
+          shownKey = key;
           fetching = true;
-          show(currentTrain);
+          show(full ? fullNr : currentTrain);
         } else if (!fetching) {
           fetching = true;
           resume();
@@ -1445,24 +1690,330 @@
         mode = next;
         sessionStorage.setItem("ruta", mode);
         list.hidden = mode === 1;
-        box.hidden = mode !== 1;
+        front.hidden = mode !== 1;
         list.classList.toggle("empty", mode === 2);
         sync();
       }
 
-      for (const el of [list, box]) {
+      for (const el of [list, front]) {
         el.setAttribute("tabindex", "0");
         el.addEventListener("click", () => setMode((mode + 1) % 3));
         el.addEventListener("keydown", e => {
           if (e.key !== "Enter" && e.key !== " ") return;
           e.preventDefault();
           setMode((mode + 1) % 3);
-          (mode === 1 ? box : list).focus();
+          (mode === 1 ? front : list).focus();
         });
       }
       setMode(mode);
       document.addEventListener("visibilitychange", sync);
+
+      // Helsidan, från länksidan.
+      const page = document.getElementById("view-lage"), nrInput = document.getElementById("lageNr");
+      function setFull(on) {
+        if (full === on) return;
+        pause();
+        full = on;
+        page.classList.toggle("hidden", !on);
+        box = on ? document.getElementById("lageMap") : front;
+        map = document.getElementById(on ? "lageMap" : "mapRows");
+        statusLine = document.getElementById(on ? "lageStatus" : "mapStatus");
+        map.replaceChildren();
+        updatedAt = "";
+        shownKey = "";
+        fetching = false;
+        if (on) nrInput.value = fullNr = currentTrain;
+        sync();
+      }
+      // Annat tågnummer: byter bara kartan, klockan fortsätter med sitt tåg. Tomt fält visar det egna tåget igen.
+      function choose() {
+        nrInput.value = fullNr = nrInput.value.replace(/\D/g, "") || currentTrain;
+        sync();
+      }
+      document.getElementById("btnLage").addEventListener("click", () => {
+        history.pushState({ links: true, lage: true }, "");
+        setFull(true);
+      });
+      document.getElementById("lageBack").addEventListener("click", () => {
+        if (history.state && history.state.lage) history.back();
+        else setFull(false);
+      });
+      window.addEventListener("popstate", () => setFull(false));
+      nrInput.addEventListener("focus", () => nrInput.select());
+      nrInput.addEventListener("change", choose);
+      document.getElementById("lageForm").addEventListener("submit", e => {
+        e.preventDefault();
+        choose();
+        nrInput.blur();
+      });
       setInterval(sync, 1000);
+    })();
+
+    // Störningar i järnvägstrafiken i de valda länen, från Trafikverkets OperativeEvent.
+    (function () {
+      const COUNTIES = { 21: "Gävleborg", 20: "Dalarna", 3: "Uppsala", 1: "Stockholm", 19: "Västmanland", 4: "Södermanland" };
+      const view = document.getElementById("view-stor");
+      const list = document.getElementById("storList");
+      const statusLine = document.getElementById("storStatus");
+      let timer = null, run = 0, updatedAt = "";
+
+      const ms = t => t ? Date.parse(t) : NaN;
+      const newest = (items, key) => items.reduce((a, b) => !a || ms(b[key]) >= ms(a[key]) ? b : a, null);
+
+      function clock(t) {
+        const d = new Date(t), time = d.toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
+        return d.toDateString() === new Date().toDateString() ? time : d.getDate() + "/" + (d.getMonth() + 1) + " " + time;
+      }
+
+      async function fetchEvents() {
+        const counties = Object.keys(COUNTIES).map(n => `<EQ name="CountyNo" value="${n}"/>`).join("");
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: `<REQUEST><LOGIN authenticationkey="${apiKeyInput.value.trim()}"/><QUERY objecttype="OperativeEvent" namespace="ols.open" schemaversion="1.0" orderby="ModifiedDateTime desc" limit="200"><FILTER><AND><OR>${counties}</OR><EQ name="EventState" value="1"/><OR><GT name="ModifiedDateTime" value="$dateadd(-23:59:59)"/><GT name="StartDateTime" value="$dateadd(-23:59:59)"/></OR></AND></FILTER></QUERY></REQUEST>`
+        });
+        const json = await res.json().catch(() => null);
+        const result = json?.RESPONSE?.RESULT?.[0];
+        if (!res.ok || !result || result.ERROR) {
+          throw new Error(result?.ERROR?.MESSAGE || (res.status === 401 ? "fel API-nyckel" : "HTTP " + res.status));
+        }
+        return result.OperativeEvent || [];
+      }
+
+      function toItem(e, names, now) {
+        const impacts = e.TrafficImpact || [];
+        // En händelse kan ha flera meddelanden. Det senast ändrade med text gäller.
+        const message = newest(impacts.map(i => i.PublicMessage).filter(m => m && (m.Header?.trim() || m.Description?.trim())), "ModifiedDateTime");
+        const name = l => l?.Signature ? names[l.Signature] || l.Signature : "";
+        const places = [...new Set((e.EventSection || []).map(x => [...new Set([name(x.FromLocation), name(x.ToLocation)])].filter(Boolean).join(" – ")).filter(Boolean))].join(", ");
+        const type = e.EventType?.Description?.trim() || "Störning";
+        const forecast = newest(impacts.filter(i => Number.isFinite(ms(i.EndDateTime))), "EndDateTime");
+        const end = e.EndDateTime || forecast?.EndDateTime;
+        const changed = Math.max(...[e.ModifiedDateTime, message?.ModifiedDateTime].map(ms).filter(Number.isFinite), 0);
+        const start = ms(e.StartDateTime);
+        // Senaste dygnet: har börjat, och började eller ändrades de senaste 24 timmarna.
+        const recent = !(start > now) && Math.max(start || 0, changed) >= now - 24 * 60 * 60 * 1000;
+        // Prognosen har passerat och inget nytt har kommit: kan vara över, men Trafikverket har inte avslutat den.
+        const old = ms(end) < now && changed < ms(end);
+
+        const times = [];
+        if (e.StartDateTime) times.push("Sedan " + clock(e.StartDateTime));
+        if (old) times.push("Skulle vara klart " + clock(end) + ", inget nytt besked");
+        else if (ms(end) > now) times.push((!e.EndDateTime && /TILL/i.test(forecast?.ForecastType || "") ? "Ny prognos " : "Beräknas klart ") + clock(end));
+        if (ms(e.RailRoadTimeForServiceResumption) > now) times.push("Trafikstart tidigast " + clock(e.RailRoadTimeForServiceResumption));
+        if (changed) times.push("Ändrad " + clock(changed));
+
+        const title = message?.Header?.trim() || (places ? type + ": " + places : type);
+        return {
+          recent, changed, old, title,
+          county: (e.CountyNo || []).map(n => COUNTIES[n]).filter(Boolean).join(", "),
+          text: message?.Description?.trim() || "",
+          place: message?.Header?.trim() ? places : "",
+          time: times.join(" · ")
+        };
+      }
+
+      function draw(items) {
+        const line = (tag, cls, text) => {
+          const el = document.createElement(tag);
+          if (cls) el.className = cls;
+          el.textContent = text;
+          return el;
+        };
+        const top = list.scrollTop;
+        list.replaceChildren(...items.map(x => {
+          const card = line("article", x.old ? "old" : "", "");
+          card.append(line("p", "stor-county", x.county), line("h3", "", x.title));
+          if (x.text && x.text !== x.title) card.append(line("p", "", x.text));
+          if (x.place && !x.title.includes(x.place)) card.append(line("p", "", "Sträcka: " + x.place));
+          card.append(line("p", "stor-time", x.time));
+          return card;
+        }));
+        if (!items.length) list.append(line("p", "stor-empty", "Inga störningar i dina län det senaste dygnet."));
+        list.scrollTop = top;
+      }
+
+      async function update(id) {
+        try {
+          const [events, names] = await Promise.all([fetchEvents(), getStationNames(apiKeyInput.value.trim())]);
+          if (id !== run) return;
+          const now = Date.now();
+          const items = events.filter(e => !e.Deleted && !(ms(e.EndDateTime) <= now)).map(e => toItem(e, names, now))
+            .filter(x => x.recent).sort((a, b) => a.old - b.old || b.changed - a.changed);
+          draw(items);
+          updatedAt = new Date().toLocaleTimeString("sv-SE");
+          statusLine.className = "";
+          statusLine.textContent = "Uppdaterad " + updatedAt;
+        } catch (error) {
+          if (id === run) {
+            statusLine.className = "failed";
+            statusLine.textContent = updatedAt ? "Ingen ny data. Senast uppdaterad " + updatedAt : "Kunde inte hämta: " + error.message;
+          }
+        }
+        if (id === run) timer = setTimeout(() => update(id), 120000);
+      }
+
+      // Hämtar varannan minut, men bara medan sidan är öppen och skärmen är på.
+      function pause() {
+        run++;
+        clearTimeout(timer);
+      }
+      function resume() {
+        pause();
+        update(run);
+      }
+      const open = () => {
+        view.classList.remove("hidden");
+        list.scrollTop = 0;
+        if (!updatedAt) statusLine.textContent = "Hämtar…";
+        resume();
+      };
+      function close() {
+        view.classList.add("hidden");
+        pause();
+      }
+
+      document.getElementById("btnStor").addEventListener("click", () => {
+        history.pushState({ links: true, stor: true }, "");
+        open();
+      });
+      document.getElementById("storBack").addEventListener("click", () => {
+        if (history.state && history.state.stor) history.back();
+        else close();
+      });
+      window.addEventListener("popstate", close);
+      document.addEventListener("visibilitychange", () => {
+        if (view.classList.contains("hidden")) return;
+        if (document.hidden) pause();
+        else resume();
+      });
+    })();
+
+    // Väder just nu, från Open-Meteo. Hämtas bara medan sidan är öppen.
+    (function () {
+      const PLACES = [
+        ["Gävle", 60.6749, 17.1413],
+        ["Tierp", 60.3452, 17.5133],
+        ["Uppsala", 59.8586, 17.6389],
+        ["Stockholm", 59.3293, 18.0686, true],
+        ["Södertälje", 59.1955, 17.6253],
+        ["Eskilstuna", 59.3710, 16.5077],
+        ["Sala", 59.9211, 16.6064, true],
+        ["Västerås", 59.6099, 16.5448]
+      ];
+
+      const list = document.getElementById("wx-list");
+      const msg = document.getElementById("wx-msg");
+      const updated = document.getElementById("wx-updated");
+
+      const sv = n => n.toLocaleString("sv-SE", { maximumFractionDigits: 1 });
+
+      function render(data) {
+        list.textContent = "";
+        PLACES.forEach(([name, , , gap], i) => {
+          const c = data[i].current;
+          const snow = c.snowfall > 0;
+          const code = c.weather_code;
+          const freezing = [56, 57, 66, 67].includes(code);
+          const drizzle = (code >= 51 && code <= 57) || (c.precipitation > 0 && c.precipitation < 0.1);
+          const wet = c.precipitation > 0 || drizzle || freezing;
+          const row = document.createElement("div");
+          row.className = "row" + (snow ? " snow" : wet ? " rain" : "") + (gap ? " gap" : "");
+
+          const city = document.createElement("div");
+          city.className = "city"; city.textContent = name;
+          const vis = c.visibility;
+          const fog = code === 45 || code === 48 || (typeof vis === "number" && vis < 1000);
+          if (fog) {
+            const f = document.createElement("div");
+            f.className = "fog";
+            const visTxt = typeof vis === "number" ? ", sikt " + Math.round(vis / 50) * 50 + " m" : "";
+            f.textContent = (code === 48 ? "Rimfrostdimma" : "Dimma") + visTxt;
+            city.append(f);
+            row.classList.add("foggy");
+          }
+
+          const precip = document.createElement("div");
+          precip.className = "precip";
+          precip.textContent = snow ? "Snö " + sv(c.precipitation) + " mm"
+            : (code === 56 || code === 57) ? "Underkylt dugg"
+            : (code === 66 || code === 67) ? "Underkylt regn"
+            : drizzle ? "Duggregn"
+            : wet ? "Regn " + sv(c.precipitation) + " mm" : "Uppehåll";
+
+          const t = Math.round(c.temperature_2m);
+          const temp = document.createElement("div");
+          temp.className = "temp" + (t <= 0 ? " cold" : t >= 25 ? " warm" : "");
+          temp.textContent = (t < 0 ? "\u2212" + Math.abs(t) : t) + "°";
+
+          row.append(city, precip, temp);
+          list.append(row);
+        });
+      }
+
+      async function load() {
+        msg.textContent = "";
+        const url = "https://api.open-meteo.com/v1/forecast"
+          + "?latitude=" + PLACES.map(p => p[1]).join(",")
+          + "&longitude=" + PLACES.map(p => p[2]).join(",")
+          + "&current=temperature_2m,precipitation,snowfall,weather_code,visibility"
+          + "&timezone=Europe%2FStockholm";
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) throw new Error(res.status);
+          const data = await res.json();
+          render(data);
+          loadedAt = Date.now();
+          updated.textContent = "Uppdaterad " + new Date().toLocaleTimeString("sv-SE",
+            { hour: "2-digit", minute: "2-digit" });
+        } catch (e) {
+          msg.textContent = "Kunde inte hämta väder. Kontrollera nätet och tryck Uppdatera.";
+          updated.textContent = "Ingen data";
+        }
+      }
+
+      // Vyn öppnas/stängs från klockan. Väder hämtas bara medan vyn är öppen.
+      const view = document.getElementById("view-weather");
+      let timer = null, loadedAt = 0;
+
+      function pauseWeather() {
+        if (timer !== null) { clearInterval(timer); timer = null; }
+      }
+
+      function resumeWeather() {
+        if (document.hidden || view.classList.contains("hidden") || timer !== null) return;
+        // Vädret ändras långsamt: hämta inte om det nyss är hämtat.
+        if (Date.now() - loadedAt > 5 * 60 * 1000) load();
+        timer = setInterval(load, 10 * 60 * 1000);
+      }
+
+      function openWeather() {
+        view.classList.remove("hidden");
+        view.scrollTop = 0;
+        // Eget steg i historiken, så att telefonens bakåt går till länksidan.
+        history.pushState({ links: true, weather: true }, "");
+        resumeWeather();
+      }
+
+      function closeWeather() {
+        view.classList.add("hidden");
+        pauseWeather();
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) pauseWeather();
+        else resumeWeather();
+      });
+
+      document.getElementById("btnWeather").addEventListener("click", openWeather);
+      document.getElementById("wx-back").addEventListener("click", () => {
+        if (history.state && history.state.weather) history.back();
+        else closeWeather();
+      });
+      window.addEventListener("popstate", () => {
+        if (!view.classList.contains("hidden")) closeWeather();
+      });
+      document.getElementById("wx-refresh").addEventListener("click", () => { load(); });
     })();
 
     // Har sidan laddats om: starta samma tåg igen.
