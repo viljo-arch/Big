@@ -295,6 +295,11 @@
     body.changing #view-search { position:fixed; z-index:100; top:max(24px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%); margin:0; }
     #btnCancel, #btnKey { background:transparent; border:1px solid var(--line); color:var(--text); font-weight:600; border-radius:12px; }
     #btnKey { width:auto; padding:8px 14px; font-size:14px; font-weight:400; color:var(--muted); border:0; }
+
+    /* Hjälp om API-nyckeln: visas bara när ingen nyckel är sparad, eller när den ska bytas */
+    #keyHelp { width:100%; font-size:15px; line-height:1.45; text-align:left; color:var(--muted); }
+    #keyHelp ol { margin:6px 0; padding-left:22px; }
+    #keyHelp a { color:var(--accent); }
   </style>
 </head>
 <body>
@@ -304,6 +309,15 @@
   <div id="view-search" class="card">
     <h1 id="searchTitle">Avgångsklocka</h1>
     <input id="apiKey" type="password" placeholder="Trafikverket API-nyckel" autocomplete="off" />
+    <div id="keyHelp" class="hidden">
+      Första gången behöver du en egen API-nyckel:
+      <ol>
+        <li><a href="https://www.trafikverket.se/e-tjanster/trafikverkets-oppna-api-for-trafikinformation/" target="_blank" rel="noopener">Registrera dig hos Trafikverket</a></li>
+        <li>Bekräfta din e-postadress och logga in</li>
+        <li>Kopiera nyckeln och klistra in den här</li>
+      </ol>
+      Nyckeln sparas bara i den här webbläsaren.
+    </div>
     <input id="trainNo" type="tel" inputmode="numeric" enterkeyhint="go" placeholder="Tågnummer (t.ex. 847)" autocomplete="off" />
     <button id="btnStart" type="button">Starta</button>
     <button id="btnCancel" type="button" class="hidden">Avbryt</button>
@@ -437,6 +451,8 @@
     let wakeLock = null;
 
     apiKeyInput.value = localStorage.getItem(API_KEY_STORAGE) || "";
+    const keyHelp = document.getElementById("keyHelp");
+    keyHelp.classList.toggle("hidden", Boolean(apiKeyInput.value));
 
     async function requestWakeLock() {
       try {
@@ -1171,6 +1187,7 @@
       document.body.classList.add("changing");
       document.getElementById("searchTitle").textContent = "Byt tåg";
       apiKeyInput.classList.add("hidden");
+      keyHelp.classList.add("hidden");
       for (const el of [viewSearch, backdrop, btnCancel, btnKey]) el.classList.remove("hidden");
       statusEl.textContent = "";
       trainNoInput.value = "";
@@ -1196,6 +1213,7 @@
     btnKey.addEventListener("click", () => {
       btnKey.classList.add("hidden");
       apiKeyInput.classList.remove("hidden");
+      keyHelp.classList.remove("hidden");
       apiKeyInput.focus();
       apiKeyInput.select();
     });
